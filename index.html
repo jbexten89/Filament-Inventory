@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Filament">
+<meta name="theme-color" content="#07080A">
+<title>Filament Inventory</title>
+<meta name="claude:search" content="A 3D printer filament inventory tracker for spools of PLA and PETG. Every color appears as a drawn spool on a rainbow shelf and in a grid of tiles showing sealed counts and grams left on the open spool, with search, filters, low-stock alerts and usage logging. Dark phone-style app, like a pantry or stock tracker for a print shelf.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080A;--panel:#111317;--panel2:#171a20;--line:#23272f;--ink:#e6e8ec;--mute:#8a909b;--blue:#2F9BFF;--amber:#E3A04F;--red:#ef5d5d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.sbox{display:flex;gap:8px;align-items:center}.sfield{position:relative;flex:1;min-width:0;display:block}.sfield .search{width:100%;padding-right:40px}
+.search::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.sclr{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:13px;border:0;background:#3a3f48;color:var(--ink);font-size:12px;line-height:26px;padding:0;display:none}
+.sfield.has .sclr{display:block}
+.sdone{display:none;flex:none;height:44px;padding:0 6px;border:0;background:none;color:var(--blue);font-weight:700;font-size:16px}
+.sbox:focus-within .sdone{display:block}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(120% 60% at 50% -10%,#0d2440 0%,#07080A 60%) no-repeat,var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",Avenir,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 96px) env(safe-area-inset-left);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+.num{font-variant-numeric:tabular-nums;font-weight:300;letter-spacing:-.02em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gl" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+<radialGradient id="fl" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#2a2e36"/><stop offset="1" stop-color="#14161b"/></radialGradient>
+</defs></svg>
+
+<style>
+header{display:flex;align-items:center;gap:12px;padding:20px 0 6px}
+header .ico{width:38px;height:38px;flex:none;filter:drop-shadow(0 4px 14px #2F9BFF55)}
+header h1{font-size:26px;line-height:1.1;margin:0 0 2px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+header p{margin:0;color:var(--mute);font-size:14px;line-height:1.25}
+@media(max-width:768px){header{gap:10px}header .ico{width:42px;height:42px}header h1{font-size:22px}header p{font-size:12px}}
+.hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px;align-items:end;padding:6px 0 0}
+.hero>div:not(.spec):not(.specl){display:flex;flex-direction:column}
+.hero b{font-size:30px;line-height:1;color:#fff}
+.hero .kg b{font-size:30px}
+.hero span{font-size:12px;color:var(--mute);margin-top:3px}
+.hero .warn b{color:var(--amber)}
+.spec{grid-column:1/-1;display:flex;gap:2px;height:20px;border-radius:10px;overflow:hidden;margin-top:8px;background:#3a3f48;padding:1.5px}
+.spec i{display:block;min-width:3px;border-radius:2px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22);transition:flex-grow .4s}
+.spec i:first-child{border-radius:7px 2px 2px 7px}.spec i:last-child{border-radius:2px 7px 7px 2px}
+.empt{grid-column:1/-1;display:flex!important;flex-direction:row!important;align-items:center;gap:10px;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 8px 6px 12px;color:var(--mute)}
+.empt svg{width:22px;height:22px;flex:none}
+.empt>span{flex:1;min-width:0;line-height:1.2}.empt>span b{display:block;color:var(--ink);font-size:15px;font-weight:600}.empt small{font-size:12px}
+.empt button{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;flex:none}
+.empt #eN{font-size:22px;color:#fff;min-width:26px;text-align:center}
+.estat{border:0;background:none;padding:0;text-align:left;color:inherit;display:flex;flex-direction:column;cursor:pointer}
+.srow2{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}.srow2 .rb{width:56px;height:56px;font-size:26px}.srow2 b{font-size:44px;color:#fff}
+.specl{display:none!important}
+.shelf{margin:18px -16px 0;padding:6px 16px 0;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;position:relative}
+.shelf::-webkit-scrollbar{display:none}
+.shelf button{flex:none;background:none;border:0;padding:0 2px;display:grid;justify-items:center;scroll-snap-align:start;position:relative}
+.shelf svg{width:62px;height:62px;filter:drop-shadow(0 6px 8px #000a);transition:transform .2s}
+.shelf button:active svg{transform:scale(.92)}
+.shelf .ghost svg{opacity:.4}
+.shelf small{font-size:12px;color:var(--mute);margin-top:2px;font-variant-numeric:tabular-nums}
+.plank{height:12px;margin:-22px -16px 0;background:linear-gradient(#2a2117,#1a140d);border-top:1px solid #3a2e20;box-shadow:0 10px 24px #000c;position:relative;z-index:-1}
+.alert{display:none;width:100%;margin-top:10px;background:var(--amber);color:#1a1205;border:0;border-radius:9px;padding:5px 10px;font-size:13px;font-weight:600;line-height:1.35;text-align:left;align-items:center;gap:8px}
+.alert.on{display:flex}
+.alert span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alert i{font-style:normal;flex:none;opacity:.75}
+</style>
+<div class="wrap">
+<header>
+<svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#111317" stroke="#23272f"/><circle cx="24" cy="24" r="17" fill="url(#fl)" stroke="#2c313a"/><circle cx="24" cy="24" r="11.5" fill="none" stroke="#2F9BFF" stroke-width="7"/><circle cx="24" cy="24" r="17" fill="url(#gl)"/><circle cx="24" cy="24" r="5" fill="#07080A" stroke="#2c313a"/><path d="M35.5 24h8" stroke="#2F9BFF" stroke-width="2.4" stroke-linecap="round"/></svg>
+<div><h1>Filament Inventory</h1><p>Bambu Lab</p></div>
+</header>
+<section class="hero" id="heroSec">
+<div class="kg"><b class="num" id="sKg">0</b><span>kg on hand</span></div>
+<div><b class="num" id="sSpools">0</b><span>spools</span></div>
+<div><b class="num" id="sColors">0</b><span>colors</span></div>
+<button id="emptBox" class="estat" aria-label="Empty spools — tap to change"><b class="num" id="eN">0</b><span>empty spools</span></button>
+<div class="spec" id="spec" aria-hidden="true"></div>
+<div class="specl"><span id="specL">Stock by color</span><span id="topC"></span></div>
+
+</section>
+<button class="alert" id="alert" aria-label="Show low and out filament"></button>
+</div>
+
+<style>
+.tools{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) calc(100% - 10px),transparent);padding:10px 16px 10px;margin-top:2px}
+.search{width:100%;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%238a909b' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") 14px center no-repeat;padding:0 14px 0 42px;font-size:16px}
+.search::placeholder{color:var(--mute)}
+.row{display:flex;gap:8px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#04121f}
+.cn{font-weight:400;opacity:.75;margin-left:2px}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:14px;width:100%}
+.seg button{border:0;background:none;border-radius:11px;padding:6px 2px 5px;display:grid;justify-items:center;line-height:1.15;color:var(--mute);min-height:46px}
+.seg b{font-size:13px;font-weight:600;white-space:nowrap}
+.seg span{font-size:12px;font-variant-numeric:tabular-nums;opacity:.8}
+.seg button[aria-selected=true]{background:var(--blue);color:#04121f}
+#filters{overflow:visible}
+.pick{position:relative;display:grid;align-content:center;gap:0;height:46px;padding:0 20px 0 10px;border-radius:13px;border:1px solid var(--line);background:var(--panel);color:var(--mute);min-width:0;text-align:left}
+.pick span{font-size:11px;line-height:1.2}
+.pick::after{content:"";position:absolute;right:10px;top:20px;width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg)}
+.pick b{font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;appearance:none;border:0;cursor:pointer}
+.pick.on b{color:var(--blue)}
+.pick.ico{padding:0;justify-items:center;width:46px}.pick.ico::after{content:none}.pick.ico.on{color:var(--blue)}
+.pick.on{border-color:var(--blue)}
+.pick.tog{padding:0 11px;font:inherit}
+.pick.tog::after{content:none}
+.pick.tog b{color:var(--ink);font-size:16px;line-height:1.25}
+.pick.tog.on{background:var(--blue);border-color:var(--blue);color:#04121f}.pick.tog.on b{color:#04121f}
+.qrow{display:flex;gap:6px;align-items:center}.qrow .sbox{flex:1;min-width:0}
+#shelves,#cpk{display:flex;gap:6px;flex:none}
+.qrow:has(#q:focus) #shelves,.qrow:has(#cq:focus) #cpk{display:none}
+#shelves .pick,#cpk .pick{height:46px;padding:0 24px 0 11px}
+#shelves .pick span,#cpk .pick span{display:none}
+#shelves .pick b,#cpk .pick b{max-width:78px;font-size:15px}
+#shelves .pick.ico,#cpk .pick.ico{width:46px;padding:0}
+#shelves .pick.tog{padding:0 10px}#shelves .pick.tog b{font-size:15px}
+select.chip{appearance:none}
+</style>
+<div class="wrap tools">
+<div class="qrow"><div class="sbox"><span class="sfield"><input class="search" id="q" type="search" enterkeyhint="search" placeholder="Search…" autocomplete="off"><button class="sclr" type="button" aria-label="Clear search">✕</button></span><button class="sdone" type="button">Cancel</button></div><div id="shelves"></div></div>
+<div class="row" id="filters"></div>
+</div>
+
+<style>
+.group{margin:18px 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.group h2{margin:0;font-size:19px;font-weight:700}
+.group span{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+
+.tile{position:relative;text-align:left;border:1px solid var(--line);border-radius:18px;padding:12px 12px 12px;background:radial-gradient(110% 80% at 50% 0%,color-mix(in srgb,var(--c) 26%,transparent),transparent 70%),var(--panel);display:grid;gap:2px;overflow:hidden;transition:transform .15s,border-color .2s}
+.tile:hover{border-color:color-mix(in srgb,var(--c) 45%,#23272f)}
+.tile:active{transform:scale(.97)}
+.tile svg{width:86px;height:86px;margin:2px auto 8px;display:block;filter:drop-shadow(0 8px 10px #000b)}
+.cnt{position:absolute;top:10px;right:10px;min-width:30px;height:30px;padding:0 9px;border-radius:15px;background:#07080Acc;border:1px solid #2c313a;display:grid;place-items:center;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.nm{font-weight:700;font-size:16px;line-height:1.2}
+.meta{font-size:12.5px;color:var(--mute);line-height:1.35}
+.bar{height:5px;border-radius:3px;background:#23272f;margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:3px;box-shadow:0 0 8px var(--c)}
+.tags{position:absolute;top:10px;left:10px;display:flex;gap:4px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:9px}
+.tag.low{background:var(--amber);color:#1a1205}
+.tag.out{background:var(--red);color:#1a0505}
+.tag.chk{background:#2c313a;color:var(--ink)}
+.tile.isout{opacity:.55}
+.tile.miss{border-style:dashed;background:var(--panel)}
+.tile.miss svg{opacity:.42}
+.tile.miss .nm{color:#c9ccd2}
+.star{position:absolute;top:8px;right:10px;color:var(--amber);font-size:20px;line-height:1}
+.wish{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:6px}
+.wish b{display:block;font-size:16px}
+.wish span{font-size:13px;color:var(--mute)}
+.wish .btn{flex:none}
+.empty{color:var(--mute);text-align:center;padding:40px 0}
+.note{font-size:13px;color:var(--mute);margin:22px 0 0}
+.addrow{display:flex;gap:6px;align-items:center;margin-top:8px}
+.addrow>span{font-size:12px;color:var(--mute);flex:none;padding-right:2px}
+.addrow .btn{flex:1 1 0;height:38px;font-size:13.5px;padding:0 8px;color:var(--blue);border-color:#2F9BFF55}
+
+.tile.grp .bar{margin-top:3px}
+.glist{display:grid;gap:6px}
+.gitem{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:8px 12px 8px 8px}
+.gitem svg{width:52px;height:52px}.gitem svg.bx{height:26px}
+.gitem b{display:block;font-size:15px}.gitem small{display:block;font-size:12px;color:var(--mute)}
+.gitem .bar{margin-top:5px}.gitem em{font-style:normal;color:var(--mute);font-size:22px}
+
+.tile svg.bx{width:120px;height:55px;margin:16px auto 16px}
+@media(max-width:600px){.tile svg.bx{width:88px;height:40px;margin:24px auto 8px}}
+@media(max-width:600px){
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.tile{padding:8px 8px 9px;border-radius:14px;gap:1px}
+.tile svg{width:60px;height:60px;margin:6px auto 6px}
+.cnt{top:6px;right:6px;min-width:22px;height:22px;padding:0 6px;font-size:12px;border-radius:11px}
+.tags{top:6px;left:6px}
+.tag{font-size:9.5px;padding:1px 5px;border-radius:7px}
+.tile .nm{font-size:13.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile .meta{font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .bar{margin-top:5px;height:4px}
+}
+</style>
+<main class="wrap" id="spoolsView"><div id="list"></div>
+</main>
+
+<style>
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));height:56px;padding:0 22px;border-radius:28px;border:0;background:var(--blue);color:#04121f;font-weight:700;font-size:16px;box-shadow:0 10px 30px #2F9BFF55,0 6px 18px #000a;z-index:6}
+.more{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));height:56px;width:56px;border-radius:28px;border:1px solid var(--line);background:#111317ee;font-size:22px;z-index:6;backdrop-filter:blur(8px)}
+.scrim{position:fixed;inset:0;background:#000b;backdrop-filter:blur(6px);display:none;z-index:10;align-items:flex-end;justify-content:center}
+.scrim.on{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow:auto;padding:16px 16px calc(18px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+@media(min-width:600px){.scrim{align-items:center}.sheet{border-radius:22px}}
+.sheet h2{margin:0 0 14px;font-size:22px;font-weight:700;display:flex;align-items:center;gap:14px;line-height:1.15}
+.sheet h2 svg{width:72px;height:72px;flex:none;filter:drop-shadow(0 6px 10px #000b)}
+.sheet h2 small{display:block;font-size:14px;color:var(--mute);font-weight:400}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.f label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.f .full{grid-column:1/-1}
+.f input,.f select,.f textarea{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+.f textarea{height:84px;padding:10px 12px;resize:vertical}
+.f input[type=color]{padding:4px}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.btn{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:600;font-size:15px;padding:0 12px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#04121f}
+.btn.dng{color:var(--red)}
+.acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.acts .btn{flex:1 1 120px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:44px;flex:none}
+.stepper input{text-align:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:#171a20f2;backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:none;gap:14px;align-items:center;z-index:20;font-size:15px;max-width:92vw;box-shadow:0 10px 30px #000a}
+.toast.on{display:flex}
+.scrim.on~.toast{top:calc(14px + env(safe-area-inset-top));bottom:auto}
+.toast button{background:none;border:0;color:var(--blue);font-weight:700;min-height:32px}
+.blk{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 14px;margin-bottom:10px}
+.lbl{font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:10px}
+.big{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.big button{width:60px;height:60px;border-radius:18px;font-size:28px;border:1px solid var(--line);background:var(--bg)}
+.big button:active{background:var(--blue);color:#04121f}
+.big b{font-size:48px;line-height:1}
+input[type=range]{width:100%;accent-color:var(--blue);height:36px;margin:6px 0 0}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.pills button{height:42px;padding:0 15px;border-radius:21px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px}
+.pills button:active,.pills button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#04121f}
+.pills input{width:96px;height:42px;border-radius:21px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
+.btn.wide{width:100%;margin-top:12px}
+.f6{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.f6 .c1{grid-column:span 1}.f6 .c2{grid-column:span 2}.f6 .c3{grid-column:span 3}.f6 .c4{grid-column:span 4}.f6 .c5{grid-column:span 5}.f6 .c6{grid-column:1/-1}
+.f6 label{font-size:12px;gap:3px}
+.f6 input,.f6 select{height:40px;padding:0 10px;border-radius:9px}
+.f6 input[type=color]{padding:3px}
+.f6 .stepper{gap:4px}.f6 .stepper button{width:36px;height:40px;padding:0;border-radius:9px}.f6 .stepper input{padding:0 4px}
+.f6 .chk{display:flex;align-items:center;gap:8px;align-self:end;height:40px;font-size:14px;color:var(--ink)}
+.f6 .chk input{width:22px;height:22px;flex:none}
+.ed h2{position:sticky;top:-16px;z-index:2;background:var(--panel);margin:-16px -16px 10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.ed h2>span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed h2 svg{width:44px;height:44px}
+.etop{display:flex;gap:6px;flex:none}
+.etop .btn{height:38px;padding:0 12px;font-size:14px}
+.sug{grid-column:1/-1;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;margin-top:-2px}
+.sug::-webkit-scrollbar{display:none}
+.sug>*{flex:none}
+.sug:empty{display:none}
+.sug>span{font-size:12px;color:var(--mute)}
+.sug button{height:34px;border-radius:17px;border:1px solid var(--blue);background:none;color:var(--ink);font-size:13px;font-weight:600;padding:0 11px 0 7px;display:flex;align-items:center;gap:6px}
+.sug button i{width:16px;height:16px;border-radius:50%;border:1px solid #fff3;flex:none}
+.sug small{color:var(--mute);font-weight:400}
+.ed .acts{margin-top:12px}
+.mq .blk{padding:10px 12px;margin-bottom:8px;border-radius:14px}
+.mq h2{margin-bottom:10px;font-size:20px}
+.mq h2 svg{width:54px;height:54px}
+.mq h2 small{font-size:13px}
+.mq .lbl{font-size:13px}
+.srow{display:flex;align-items:center;gap:10px}
+.srow .lbl{flex:1}
+.rb{width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--bg);font-size:22px}
+.rb:active{background:var(--blue);color:#04121f}
+.srow b{font-size:30px;min-width:34px;text-align:center;line-height:1}
+.openb{height:44px;padding:0 12px;border-radius:13px;border:1px solid var(--blue);background:none;color:var(--blue);font-weight:700;font-size:14px}
+.mq input[type=range]{height:28px;margin:2px 0 0}
+.np{flex-wrap:nowrap;margin-top:6px}
+.np button{height:38px;padding:0 0;flex:1 1 0;font-size:14px}
+.np .lbl{flex:none;padding-right:2px}
+.np input{width:58px;flex:none;height:38px;padding:0 10px}
+.sc{overflow-x:auto;scrollbar-width:none;margin-top:0}
+.sc::-webkit-scrollbar{display:none}
+.sc button{flex:none;padding:0 14px}
+.sc input{width:90px}
+.mq .acts{margin-top:10px;flex-wrap:nowrap}
+.mq .acts .btn{flex:1 1 0;padding:0 8px}
+.mq #mOk{flex:1.4 1 0}
+
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px;max-height:52vh;overflow:auto}
+.lib button{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:8px 6px;display:grid;justify-items:center;gap:1px;text-align:center;position:relative}
+.lib button:active{border-color:var(--blue)}
+.lib svg{width:54px;height:54px;margin-bottom:2px}
+.lib b{font-size:13px;line-height:1.2;font-weight:600}
+.lib small{font-size:11px;color:var(--mute)}
+.lib .have{position:absolute;top:5px;right:5px;background:var(--blue);color:#04121f;font-size:11px;font-weight:700;border-radius:9px;padding:1px 7px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+</style>
+<style>
+#colorsView h2{margin:14px 0 2px;font-size:22px}
+#colorsView .sub{margin:0 0 10px;font-size:13px;color:var(--mute)}
+.ctools{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) calc(100% - 10px),transparent);padding:10px 0 10px;margin-top:2px}
+.cchips{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.cchips::-webkit-scrollbar{display:none}
+.cchips .chip{height:32px;font-size:13px}
+.cgrp{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 6px}
+.cgrp h3{margin:0;font-size:17px}.cgrp span{font-size:12px;color:var(--mute)}
+.crows{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.crow{display:grid;grid-template-columns:28px minmax(0,1fr) 46px 96px 28px;gap:10px;align-items:center;width:100%;padding:9px 6px 9px 12px;border:0;border-top:1px solid var(--line);background:none;text-align:left;min-height:50px}
+.crow:first-child{border-top:0}
+.crow .dot{width:26px;height:26px;border-radius:50%;border:1px solid #ffffff2a;box-shadow:inset 0 -3px 6px #0004}
+.crow .cn{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:1;margin:0}
+.crow .cc{font-variant-numeric:tabular-nums;font-size:14px;text-align:right;color:var(--ink);letter-spacing:.02em}
+.hvs{display:flex;gap:4px;justify-content:flex-start}
+.crow .hv{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:9px;padding:2px 8px 2px 6px;background:var(--blue);color:#04121f;font-variant-numeric:tabular-nums}
+.crow .hv svg{width:14px;height:12px}
+.crow .hv.pt{background:none;color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue)}
+.crow .hv.pt svg{width:11px;height:11px}
+.crow .hv.no{background:none;color:var(--mute);font-weight:400}
+.crow .st{font-size:19px;color:#3a3f48;text-align:center}.crow .st.on{color:var(--amber)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(4,1fr);background:#0b0d11f2;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:17px max(8px,env(safe-area-inset-right)) max(0px,calc(env(safe-area-inset-bottom) - 8px)) max(8px,env(safe-area-inset-left))}
+.tabs button{border:0;background:none;color:var(--mute);display:grid;justify-items:center;align-content:center;gap:0;font-size:10px;font-weight:600;padding:0;min-height:36px;line-height:1.2;align-content:start}
+.tabs svg{width:20px;height:20px}
+.tabs button[aria-selected=true]{color:var(--blue)}
+.tabs .addt span.pl{width:36px;height:22px;border-radius:11px;background:var(--blue);color:#04121f;display:grid;place-items:center;font-size:19px;font-weight:600;line-height:1;margin-bottom:0}
+.tabs .addt{color:var(--ink)}
+.scrim{z-index:10}
+</style>
+<section class="wrap" id="colorsView" hidden>
+<div class="ctools"><div class="qrow"><div class="sbox"><span class="sfield"><input class="search" id="cq" type="search" enterkeyhint="search" placeholder="Search…" autocomplete="off"><button class="sclr" type="button" aria-label="Clear search">✕</button></span><button class="sdone" type="button">Cancel</button></div><div id="cpk"></div></div><div class="row" id="cseg"></div></div>
+<div id="cl"></div>
+<p class="note">Codes are from Bambu’s store and a community RFID list; swatches are approximate.</p>
+</section>
+<nav class="tabs" role="tablist" aria-label="Sections">
+<button data-tab="spools" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>Spools</button>
+<button data-tab="colors" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg>Colors</button>
+<button data-tab="add" class="addt"><span class="pl">+</span>Add</button>
+<button data-tab="more" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Backup</button>
+</nav>
+
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+
+<script>
+{
+const KEY='filamentInventory.v1';
+const FULL=1000;
+// Bambu Lab color library: code -> [material, name, hex]
+const LIB={
+10100:['PLA Basic','Jade White','#FFFFFF'],10101:['PLA Basic','Black','#000000'],10102:['PLA Basic','Silver','#A6A9AA'],10103:['PLA Basic','Gray','#8E9089'],10104:['PLA Basic','Light Gray','#D1D3D5'],10105:['PLA Basic','Dark Gray','#545454'],10200:['PLA Basic','Red','#C12E1F'],10201:['PLA Basic','Beige','#F7E6DE'],10202:['PLA Basic','Magenta','#EC008C'],10203:['PLA Basic','Pink','#F55A74'],10204:['PLA Basic','Hot Pink','#F5547C'],10205:['PLA Basic','Maroon Red','#9D2235'],10300:['PLA Basic','Orange','#FF6A13'],10301:['PLA Basic','Pumpkin Orange','#FF9016'],10400:['PLA Basic','Yellow','#F4EE2A'],10401:['PLA Basic','Gold','#E4BD68'],10402:['PLA Basic','Sunflower Yellow','#FEC600'],10500:['PLA Basic','Green','#164B35'],10501:['PLA Basic','Bambu Green','#00AE42'],10502:['PLA Basic','Mistletoe Green','#3F8E43'],10503:['PLA Basic','Bright Green','#BECF00'],10601:['PLA Basic','Blue','#0A2989'],10602:['PLA Basic','Blue Gray','#5B6579'],10603:['PLA Basic','Cyan','#0086D6'],10604:['PLA Basic','Cobalt Blue','#0056B8'],10605:['PLA Basic','Turquoise','#00B1B7'],10700:['PLA Basic','Purple','#5E43B7'],10701:['PLA Basic','Indigo Purple','#482960'],10800:['PLA Basic','Brown','#9D432C'],10801:['PLA Basic','Bronze','#847D48'],10802:['PLA Basic','Cocoa Brown','#6F5034'],
+11100:['PLA Matte','Ivory White','#FFFFFF'],11101:['PLA Matte','Charcoal','#000000'],11102:['PLA Matte','Ash Gray','#9B9EA0'],11103:['PLA Matte','Bone White','#CBC6B8'],11104:['PLA Matte','Nardo Gray','#757575'],11200:['PLA Matte','Scarlet Red','#DE4343'],11201:['PLA Matte','Sakura Pink','#E8AFCF'],11202:['PLA Matte','Dark Red','#BB3D43'],11203:['PLA Matte','Terracotta','#B15533'],11204:['PLA Matte','Plum','#950051'],11300:['PLA Matte','Mandarin Orange','#F99963'],11400:['PLA Matte','Lemon Yellow','#F7D959'],11401:['PLA Matte','Desert Tan','#E8DBB7'],11500:['PLA Matte','Grass Green','#61C680'],11501:['PLA Matte','Dark Green','#68724D'],11502:['PLA Matte','Apple Green','#C2E189'],11600:['PLA Matte','Marine Blue','#0078BF'],11601:['PLA Matte','Ice Blue','#A3D8E1'],11602:['PLA Matte','Dark Blue','#042F56'],11603:['PLA Matte','Sky Blue','#56B7E6'],11700:['PLA Matte','Lilac Purple','#AE96D4'],11800:['PLA Matte','Latte Brown','#D3B7A7'],11801:['PLA Matte','Dark Brown','#7D6556'],11802:['PLA Matte','Dark Chocolate','#4D3324'],11803:['PLA Matte','Caramel','#AE835B'],
+13203:['PLA Galaxy','Brown','#684A43'],13503:['PLA Galaxy','Green','#3B665E'],13504:['PLA Galaxy','Nebulae','#2F3C7E'],13602:['PLA Galaxy','Purple','#594177'],
+13108:['PLA Silk+','Titan Gray','#5F6367'],13109:['PLA Silk+','Silver','#C8C8C8'],13110:['PLA Silk+','White','#FFFFFF'],13205:['PLA Silk+','Candy Red','#D02727'],13206:['PLA Silk+','Rose Gold','#BA9594'],13207:['PLA Silk+','Pink','#F7ADA6'],13404:['PLA Silk+','Champagne','#F3CFB2'],13405:['PLA Silk+','Gold','#F4A925'],13506:['PLA Silk+','Candy Green','#018814'],13507:['PLA Silk+','Mint','#96DCB9'],13603:['PLA Silk+','Baby Blue','#A8C6EE'],13604:['PLA Silk+','Blue','#008BDA'],13702:['PLA Silk+','Purple','#8671CB'],
+13901:['PLA Silk Multi','Gilded Rose','#E8A0A0','#D4AF37'],13902:['PLA Silk Multi','Midnight Blaze','#1E2A78','#C0392B'],13903:['PLA Silk Multi','Neon City','#2F5BFF','#E83E8C'],13904:['PLA Silk Multi','Blue Hawaii','#1E88E5','#2ECC71'],13905:['PLA Silk Multi','Velvet Eclipse','#151515','#A4161A'],13906:['PLA Silk Multi','South Beach','#FF7FA8','#3BC1E3'],13909:['PLA Silk Multi','Aurora Purple','#6A3FB5','#2FB6C9'],13912:['PLA Silk Multi','Dawn Radiance','#F7B267','#F25F5C'],13913:['PLA Silk Multi','Mystic Magenta','#8E1F8B','#E0559F'],13916:['PLA Silk Multi','Phantom Blue','#1C2A6B','#5DA9E9'],
+10900:['PLA Basic Gradient','Arctic Whisper','#FFFFFF','#8FD3F4'],10901:['PLA Basic Gradient','Solar Breeze','#F9D423','#FF6B6B'],10902:['PLA Basic Gradient','Ocean to Meadow','#1E6FD9','#7ED957'],10903:['PLA Basic Gradient','Pink Citrus','#FF8FB1','#FFC93C'],10904:['PLA Basic Gradient','Mint Lime','#7FE3C3','#C6E84F'],10905:['PLA Basic Gradient','Blueberry Bubblegum','#4A5FD8','#F28DC4'],10906:['PLA Basic Gradient','Dusk Glare','#5B3E96','#FF8C42'],10907:['PLA Basic Gradient','Cotton Candy Cloud','#F7B6D2','#B8D8F8'],
+15200:['PLA Glow','Glow Pink','#F17B8F'],15300:['PLA Glow','Glow Orange','#FF9D5B'],15400:['PLA Glow','Glow Yellow','#F8FF80'],15500:['PLA Glow','Glow Green','#A1FFAC'],15600:['PLA Glow','Glow Blue','#7AC0E9'],
+33100:['PETG HF','White','#FFFFFF'],33101:['PETG HF','Gray','#ADB1B2'],33102:['PETG HF','Black','#000000'],33103:['PETG HF','Dark Gray','#515151'],33200:['PETG HF','Red','#EB3A3A'],33300:['PETG HF','Orange','#F75403'],33400:['PETG HF','Yellow','#FFD00B'],33401:['PETG HF','Cream','#F3E0B8'],33500:['PETG HF','Green','#00AE42'],33501:['PETG HF','Lime Green','#6EE53C'],33502:['PETG HF','Forest Green','#39541A'],33600:['PETG HF','Blue','#002E96'],33601:['PETG HF','Lake Blue','#1F79E5'],33801:['PETG HF','Peanut Brown','#875718'],
+30103:['PETG Basic','Clear','#F0F0F0'],30105:['PETG Basic','Black','#000000'],30106:['PETG Basic','White','#FFFFFF'],30107:['PETG Basic','Gray','#9A9A9A'],30108:['PETG Basic','Misty Blue','#8FA7BF'],30201:['PETG Basic','Red','#C8102E'],30301:['PETG Basic','Orange','#F26B21'],30402:['PETG Basic','Yellow','#F6C800'],30403:['PETG Basic','Dark Beige','#B9A27E'],30404:['PETG Basic','Lime Green','#9BD13A'],30502:['PETG Basic','Green','#2E8B3F'],30503:['PETG Basic','Pine Green','#1F4D36'],30603:['PETG Basic','Reflex Blue','#1E2F97'],30604:['PETG Basic','Navy Blue','#1B2A4A'],30800:['PETG Basic','Dark Brown','#4E3527']
+};
+const MATS=['PLA Basic','PLA Basic Gradient','PLA Matte','PLA Silk+','PLA Silk Multi','PLA Galaxy','PLA Glow','PLA Silk','PLA-CF','PETG','PETG HF','PETG Matte','PLA','PLA 2','ABS','ASA','TPU','PC','PA','Support','Other'];
+const LOCS=['Shelf','Spool rack','AMS','Dry box','Printer'];
+const mk=(code,sealed,extra={})=>{const l=LIB[code]||['PLA Basic','?','#888'];return Object.assign({id:'f'+code+Math.random().toString(36).slice(2,6),brand:'Bambu Lab',material:l[0],color:l[1],hex:l[2],hex2:l[3],code:String(code),sealed,openG:null,loc:'Shelf',refill:false,temp:'190–230 °C',dry:'55 °C, 8 h',lowAt:250,notes:'',confirm:false,updated:Date.now()},extra)};
+const SEED=()=>[
+mk(10501,1),mk(10204,1),mk(10100,1),mk(10101,2),mk(10801,1),mk(10300,1),mk(11602,1),mk(10602,1),
+mk(10402,1),mk(10102,1),mk(10103,1),mk(10200,1,{notes:'Red box appeared in two photos — counted once.',confirm:true}),
+mk(10502,1,{notes:'Label partly hidden in photo.',confirm:true}),mk(10205,1),mk(11700,1),mk(10201,1),
+mk(10600,1,{refill:true,color:'Blue (refill)',hex:'#2266D0',notes:'Unlabeled refill in bag — set code/name.',confirm:true}),
+mk(10700,1,{refill:true,color:'Purple (refill)',notes:'Unlabeled refill in bag — set code/name.',confirm:true})
+];
+// New shipments are applied once on top of whatever is already saved
+const SHIPMENTS=[
+ {id:'2026-12-14-box',label:'Dec 14 box',items:[
+  {code:'10700',n:1},{code:'10100',n:7},{code:'10101',n:2},
+  {code:'33100',n:1,make:{material:'PETG Matte',color:'White',hex:'#F4F4F1',temp:'230–260 °C',dry:'65 °C, 8 h',notes:'Comes with spool. Code read from a small label — check it.',confirm:true}}
+ ]},
+ {id:'2026-12-14-reusable',label:'3 reusable-spool rolls',items:[
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Gold Tan',hex:'#C99A45',openG:1000,notes:'On a reusable spool, no label. Looks nearly full — set grams, code and material.',confirm:true}},
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Copper Brown',hex:'#B0703F',openG:1000,notes:'On a reusable spool, no label. Looks nearly full — set grams, code and material.',confirm:true}},
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Dark Bronze',hex:'#7A6447',openG:1000,notes:'On a reusable spool marked PLA, no label. Looks nearly full — set grams, code and material.',confirm:true}}
+ ]},
+ {id:'2026-12-14-reusable-2',label:'4 more reusable-spool rolls',items:[
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Purple',hex:'#4E2D8C',openG:1000,notes:'On a reusable spool marked PLA, no label. Looks nearly full — set grams, code and material.',confirm:true}},
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Bright Yellow',hex:'#F6D91A',openG:1000,notes:'On a reusable spool marked PLA, no label. Looks nearly full — set grams, code and material.',confirm:true}},
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Turquoise',hex:'#3FB7C6',openG:1000,notes:'On a reusable spool marked PLA, no label. Looks nearly full — set grams, code and material.',confirm:true}},
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Dark Plum',hex:'#2C2340',openG:1000,notes:'On a reusable spool marked PLA, no label. Looks nearly full — set grams, code and material.',confirm:true}}
+ ]},
+ {id:'2026-12-14-reusable-3',label:'5 partly used rolls',items:[
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Amber Orange',hex:'#E9A23B',openG:900,notes:'On a reusable spool, no label. Grams estimated from how full it looks — set grams, code and material.',confirm:true}},
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Gray',hex:'#A7A9AC',openG:750,notes:'On a reusable spool, no label. Grams estimated from how full it looks — set grams, code and material.',confirm:true}},
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Green',hex:'#1FA463',openG:400,notes:'On a reusable spool, no label. Grams estimated from how full it looks — set grams, code and material.',confirm:true}},
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Lime Green',hex:'#C8E62A',openG:750,notes:'On a reusable spool, no label. Grams estimated from how full it looks — set grams, code and material.',confirm:true}},
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Light Gray',hex:'#D9DADC',openG:950,notes:'On a reusable spool, no label. Grams estimated from how full it looks — set grams, code and material.',confirm:true}}
+ ]},
+ {id:'2026-12-14-reusable-4',label:'3 more partly used rolls',items:[
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Silver Gray',hex:'#8C8D90',openG:900,notes:'On a reusable spool, no label. Grams estimated from how full it looks — set grams, code and material.',confirm:true}},
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Orange',hex:'#F28C1C',openG:700,notes:'On a reusable spool, no label. Grams estimated from how full it looks — set grams, code and material.',confirm:true}},
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Golden Yellow',hex:'#F2B51E',openG:500,notes:'On a reusable spool, no label. Grams estimated from how full it looks — set grams, code and material.',confirm:true}}
+ ]},
+ {id:'2026-12-14-reusable-5',label:'4 more partly used rolls',items:[
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Lemon Yellow',hex:'#F5E21C',openG:950,notes:'On a reusable spool, no label. Grams estimated from how full it looks — set grams, code and material.',confirm:true}},
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Marigold',hex:'#F7B51A',openG:350,notes:'On a reusable spool, no label. Grams estimated from how full it looks — set grams, code and material.',confirm:true}},
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Salmon Pink',hex:'#EE8077',openG:900,notes:'On a reusable spool, no label. Grams estimated from how full it looks — set grams, code and material.',confirm:true}},
+  {code:'',n:0,add:true,make:{material:'PLA',color:'Dark Gray',hex:'#6A6B6E',openG:600,notes:'On a reusable spool, no label. Grams estimated from how full it looks — set grams, code and material.',confirm:true}}
+ ]},
+ {id:'2026-12-14-filacube',label:'FilaCube John Deere Green',items:[
+  {code:'810099180206',n:1,add:true,make:{brand:'FilaCube',material:'PLA 2',color:'John Deere Green',hex:'#367C2B',temp:'225–235 °C',dry:'',notes:'FilaCube PLA 2nd Generation, made in USA. Bed: none or 40–50 °C. Code is the UPC.',confirm:false}}
+ ]},
+ {id:'2026-12-14-overture-petg',label:'Overture PETG White 2-pack',items:[
+  {code:'',n:2,add:true,make:{brand:'Overture',material:'PETG',color:'White',hex:'#F2F2EE',temp:'230–250 °C',dry:'65 °C, 4–6 h',notes:'Overture 2-pack box (1 kg x 2). Temp and drying are typical Overture PETG settings, not read from this box — check the spool label.',confirm:false}}
+ ]},
+ {id:'2026-12-14-overture-petg-black',label:'Overture PETG Black 2-pack',items:[
+  {code:'',n:2,add:true,make:{brand:'Overture',material:'PETG',color:'Black',hex:'#111111',temp:'230–250 °C',dry:'65 °C, 4–6 h',notes:'Overture 2-pack (1 kg x 2). Temp and drying are typical Overture PETG settings — check the spool label.',confirm:false}}
+ ]},
+ {id:'2026-12-14-filacube-skin',label:'FilaCube Skin',items:[
+  {code:'854525007712',n:1,add:true,make:{brand:'FilaCube',material:'PLA 2',color:'Skin',hex:'#E9B996',temp:'190–230 °C',dry:'',notes:'FilaCube PLA 2nd Generation, made in USA. Bed: none or 40–50 °C. Code is the UPC.',confirm:false}}
+ ]}
+];
+let data,filter='All',shelf='',mat='',chk=false,sort='material',undo=null,applied=[];
+try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+try{applied=JSON.parse(localStorage.getItem(KEY+'.shipments'))||[]}catch(e){}
+if(!Array.isArray(data))data=SEED();
+function applyShip(s){for(const it of s.items){
+    const hit=!it.add&&data.find(f=>f.code===it.code&&!f.refill&&(!it.make||f.material===it.make.material));
+    if(hit){hit.sealed+=it.n;hit.updated=Date.now()}
+    else data.push(mk(it.code,it.n,Object.assign(/reusable spool/.test(it.make?.notes||'')?{loc:'Spool rack'}:{},it.make||{})));
+  }}
+const newShip=[];
+for(const s of SHIPMENTS){
+  if(applied.includes(s.id))continue;
+  applyShip(s);
+  applied.push(s.id);newShip.push(s);
+}
+try{localStorage.setItem(KEY+'.shipments',JSON.stringify(applied))}catch(e){}
+// one-time: rolls on reusable spools live on the spool rack
+try{if(!localStorage.getItem(KEY+'.codeFix1')){data.forEach(f=>{if(f.code==='10600'){f.code='10601'}});localStorage.setItem(KEY+'.codeFix1','1')}}catch(e){}
+data.forEach(f=>{if(f.code==='13504'&&f.hex&&f.hex.toLowerCase()==='#424379')f.hex='#2F3C7E'});
+try{if(!localStorage.getItem(KEY+'.rackMig')){data.forEach(f=>{if(/reusable spool/.test(f.notes)&&f.loc==='Shelf')f.loc='Spool rack'});localStorage.setItem(KEY+'.rackMig','1')}}catch(e){}
+const locsAll=()=>[...new Set([...LOCS,...data.map(f=>f.loc).filter(Boolean)])];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const grams=f=>f.sealed*FULL+(f.openG||0);
+const isOut=f=>grams(f)<=0;
+const isLow=f=>!isOut(f)&&f.sealed===0&&(f.openG||0)<=f.lowAt;
+const fmtKg=g=>(g/1000).toFixed(g%1000?1:0);
+
+function chips(){
+  const b=data.filter(base),n={All:b.length,'Sealed only':b.filter(f=>status(f,'Sealed only')).length,Partials:b.filter(f=>status(f,'Partials')).length,'Low / out':b.filter(f=>status(f,'Low / out')).length,Missing:missingLib().length+data.filter(isOut).length};
+  const seg=[['All','All'],['Sealed only','Sealed'],['Partials','Partials'],['Low / out','Low'],['Missing','Don’t have']];
+  $('#filters').innerHTML=`<div class="seg" role="tablist">${seg.map(([k,l])=>`<button role="tab" aria-selected="${k===filter}" data-f="${esc(k)}"><b>${l}</b><span>${n[k]}</span></button>`).join('')}</div>`;
+  const mats=[...new Set(data.map(f=>f.material))].sort();
+  const locs=locsAll().filter(l=>data.some(f=>f.loc===l));
+  const conf=data.filter(f=>f.confirm).length;
+  if(!conf)chk=false;
+  const sel=(id,label,val,opts)=>`<label class="pick${val?' on':''}"><span>${label}</span><b>${esc(val?(opts.find(o=>o[0]===val)||opts[0])[1]:label)}</b><select id="${id}" aria-label="${label}">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===val?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const miss=filter==='Missing';
+  $('#shelves').classList.toggle('miss',miss);
+  $('#shelves').innerHTML=(miss?'':sel('matSel','Material',mat,[['','Any'],...[...new Set(mats.map(fam))].sort().flatMap(F=>{const ms=mats.filter(m=>fam(m)===F);return ms.length>1?[['fam:'+F,'All '+F],...ms.map(m=>[m,matLabel(m)])]:ms.map(m=>[m,matLabel(m)])})])+'')+
+    `<label class="pick ico${sort!=='material'?' on':''}" title="Sort"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg><select id="sort" aria-label="Sort by">${[['material','Material'],['color','Color'],['qty','Most stock'],['least','Least left']].map(([v,t])=>`<option value="${v}"${v===sort?' selected':''}>${t}</option>`).join('')}</select></label>`+
+    (conf&&!miss?`<button class="pick tog${chk?' on':''}" data-chk aria-pressed="${chk}" title="Only spools to check"><span>To check</span><b>✓ ${conf}</b></button>`:'');
+}
+const fam=m=>(m||'').split(' ')[0];
+const matLabel=v=>v.startsWith('fam:')?'All '+v.slice(4):v==='PLA'?'PLA (type unknown)':v;
+function base(f){
+  const q=$('#q').value.trim().toLowerCase();
+  if(q&&!`${f.color} ${f.code} ${f.material} ${f.brand} ${f.loc} ${f.notes}`.toLowerCase().includes(q))return false;
+  if(shelf&&f.loc!==shelf)return false;
+  if(mat&&(mat.startsWith('fam:')?fam(f.material)!==mat.slice(4):f.material!==mat))return false;
+  if(chk&&!f.confirm)return false;
+  return true;
+}
+function status(f,k){
+  if(k==='Partials')return f.openG>0;
+  if(k==='Sealed only')return f.sealed>0;
+  if(k==='Low / out')return isLow(f)||isOut(f);
+  return true;
+}
+function match(f){return base(f)&&status(f,filter)}
+const view=f=>filter==='Partials'?{...f,sealed:0}:filter==='Sealed only'?{...f,openG:null}:f;
+const level=f=>f.sealed>0?1:Math.max(0,(f.openG||0)/FULL);
+const rgb=h=>{h=(h||'#888').replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');const n=parseInt(h,16)||0;return[n>>16&255,n>>8&255,n&255]};
+const hue=h=>{const[r,g,b]=rgb(h).map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2,sat=d===0?0:d/(1-Math.abs(2*l-1));
+  if(d<.08||(l>.88&&d<.12))return 600+(1-l)*100; // neutrals: white → gray → black, last
+  let x=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;const H=(x*60+360)%360;
+  if(H>=10&&H<=62&&(l<.48||sat<.5))return 500+(1-l)*90; // browns & tans after the rainbow
+  return (H+20)%360}; // rainbow starting at deep pink/red so reds stay together
+const safeHex=h=>/^#[0-9a-f]{3,8}$/i.test(h||'')?h:'#888888';
+function shade(h,t){const[r,g,b]=rgb(h);const m=v=>Math.round(t>0?v+(255-v)*t:v*(1+t)).toString(16).padStart(2,'0');return '#'+m(r)+m(g)+m(b)}
+function boxArt(f){
+  const c0=safeHex(f.hex),[r,g,b]=rgb(c0),lum=(.299*r+.587*g+.114*b)/255,dark=lum<.22;
+  const c=dark?shade(c0,.08):c0,top=dark?shade(c0,.38):shade(c,.28),side=dark?shade(c0,.2):shade(c,-.28),edge=dark?'#8a909b':shade(c,-.45);
+  const pb=paint(f,c);
+  return `<svg class="bx" viewBox="0 33 100 46" aria-hidden="true">
+  <polygon points="3,48 17,36 97,36 83,48" fill="${top}" stroke="${edge}" stroke-width=".8" stroke-linejoin="round"/>
+  <polygon points="83,48 97,36 97,64 83,76" fill="${side}" stroke="${edge}" stroke-width=".8" stroke-linejoin="round"/>
+  ${pb[1]}<rect x="3" y="48" width="80" height="28" fill="${pb[0]}" stroke="${edge}" stroke-width=".8"/>
+  <rect x="10" y="53" width="52" height="8" rx="1" fill="none" stroke="${edge}" stroke-width=".8" stroke-dasharray="2 1.4" opacity=".7"/>
+  </svg>`;
+}
+const spool=f=>f&&f.sealed>0&&!(f.openG>0)&&f.id?boxArt(f):spoolArt(f);
+let gN=0;
+const paint=(f,c)=>{if(!f.hex2||!/^#[0-9a-f]{3,8}$/i.test(f.hex2))return[c,''];const id='gr'+(++gN);return[`url(#${id})`,`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${f.hex2}"/></linearGradient></defs>`]};
+const bg=f=>f.hex2?`linear-gradient(135deg,${safeHex(f.hex)},${safeHex(f.hex2)})`:safeHex(f.hex);
+function spoolArt(f){
+  const c=safeHex(f.hex),lv=level(f),hub=15,inner=20,max=45,r=inner+(max-inner)*Math.max(lv>0?.12:0,lv);
+  let rings='';for(let k=inner+2.4;k<r;k+=2.4)rings+=`<circle cx="50" cy="50" r="${k.toFixed(1)}" fill="none" stroke="#000" stroke-opacity=".13" stroke-width=".55"/>`;
+  const pf=paint(f,c);
+  const fil=r>inner?`${pf[1]}<circle cx="50" cy="50" r="${((r+inner)/2).toFixed(1)}" fill="none" stroke="${pf[0]}" stroke-width="${(r-inner).toFixed(1)}"/>${rings}<circle cx="50" cy="50" r="${r.toFixed(1)}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width=".8"/>`:'';
+  const flange=f.refill?'':`<circle cx="50" cy="50" r="48" fill="url(#fl)" stroke="#2f343d" stroke-width="1.2"/>${[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3+.5,x=50+Math.cos(a)*32,y=50+Math.sin(a)*32;return r<37?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="#0b0c10"/>`:''}).join('')}`;
+  const core=f.refill?`<circle cx="50" cy="50" r="${inner}" fill="#07080A"/><circle cx="50" cy="50" r="${inner}" fill="none" stroke="#a98455" stroke-width="2.2"/>`:`<circle cx="50" cy="50" r="${inner}" fill="#1b1e24"/><circle cx="50" cy="50" r="${hub}" fill="#07080A" stroke="#353a44" stroke-width="1.4"/><circle cx="50" cy="50" r="${hub-5}" fill="none" stroke="#2F9BFF" stroke-opacity=".35" stroke-width="1"/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${flange}${fil}${core}<circle cx="50" cy="50" r="${f.refill?r:48}" fill="url(#gl)"/></svg>`;
+}
+function stats(){
+  const spools=data.reduce((a,f)=>a+f.sealed+(f.openG>0?1:0),0);
+  const g=data.reduce((a,f)=>a+grams(f),0);
+  const low=data.filter(isLow),out=data.filter(isOut);
+  $('#sSpools').textContent=spools;$('#sKg').textContent=fmtKg(g);
+  $('#sColors').textContent=data.filter(f=>!isOut(f)).length;
+  const q=$('#q').value.trim();
+  const ctx=[{'Sealed only':'Sealed','Partials':'Partials','Low / out':'Low / out','Missing':'Don’t have'}[filter],...(filter==='Missing'?[]:[mat&&matLabel(mat),shelf,chk?'To check':'']),q?`“${q}”`:''].filter(Boolean);
+  $('#specL').textContent=ctx.length?ctx.join(' · '):'Stock by color';
+  {const c2=ctx.filter(x=>!x.startsWith('“'));$('#q').placeholder=c2.length?`Search ${c2.join(' · ')}…`:'Search…'}
+  if(filter==='Missing'){
+    const miss=missingLib().filter(x=>!q||`${x.color} ${x.code} ${x.material}`.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>hue(a.hex)-hue(b.hex));
+    $('#spec').innerHTML=miss.map(x=>`<i style="flex-grow:1;background:${x.hex}" title="${esc(x.color)}"></i>`).join('');
+    $('#topC').textContent=`${miss.length} color${miss.length===1?'':'s'} to get`;
+    ($('#shelf')||{}).innerHTML=miss.map(x=>`<button class="ghost" data-m="${x.code}" aria-label="${esc(x.color)}">${spoolArt({hex:x.hex,hex2:x.hex2,sealed:1})}<small>0</small></button>`).join('');
+  }else{
+    const have=data.filter(f=>!isOut(f)&&match(f)).map(view).sort((a,b)=>hue(a.hex)-hue(b.hex));
+    const hg=new Map();have.forEach(f=>{const k=gkey(f);hg.set(k,{f:hg.get(k)?.f||f,g:(hg.get(k)?.g||0)+grams(f)})});
+    $('#spec').innerHTML=[...hg.values()].map(({f,g})=>`<i style="flex-grow:${g};background:${bg(f)}" title="${esc(f.color)}"></i>`).join('');
+    const top=[...have].sort((a,b)=>grams(b)-grams(a))[0],tg=have.reduce((t,f)=>t+grams(f),0);
+    $('#topC').textContent=!top?'Nothing matches':ctx.length?`${hg.size} color${hg.size===1?'':'s'} · ${fmtKg(tg)} kg`:`Most: ${top.color} · ${fmtKg(grams(top))} kg`;
+    ($('#shelf')||{}).innerHTML=have.map(f=>`<button data-id="${esc(f.id)}" aria-label="${esc(f.color)}">${spool(f)}<small>${f.sealed+(f.openG>0?1:0)}</small></button>`).join('');
+  }
+  const a=$('#alert'),msg=[];
+  if(out.length)msg.push('Out: '+out.map(f=>f.color).join(', '));
+  if(low.length)msg.push('Running low: '+low.map(f=>`${f.color} (${f.openG} g)`).join(', '));
+  a.innerHTML=`<span>${esc(msg.join(' · '))}</span><i>View ›</i>`;a.classList.toggle('on',msg.length>0);
+}
+const gkey=f=>[f.brand,f.material,f.code||f.color].join('|').toLowerCase();
+const cloneF=(f,o)=>Object.assign({},f,{id:'f'+(f.code||'x')+Math.random().toString(36).slice(2,7),sealed:0,openG:null,refill:false,confirm:false,notes:'',updated:Date.now()},o);
+function addBox(f){const k=gkey(f),hit=data.find(x=>gkey(x)===k&&x.sealed>0&&!(x.openG>0)&&!x.refill)||data.find(x=>gkey(x)===k&&!(x.openG>0)&&!x.refill);if(hit){hit.sealed++;hit.updated=Date.now();return hit}const n=cloneF(f,{sealed:1,loc:'Shelf'});data.push(n);return n}
+function addPartial(f,g){const n=cloneF(f,{openG:g||FULL,loc:f.loc&&f.loc!=='Shelf'?f.loc:'Spool rack'});data.push(n);return n}
+function addCode(code){const ex=data.find(f=>f.code===code);if(ex)return addBox(ex);const n=mk(code,1);n.loc='Shelf';data.push(n);return n}
+function tiles(list){
+  const g=new Map();list.forEach(f=>{const k=gkey(f);g.has(k)?g.get(k).push(f):g.set(k,[f])});
+  let arr=[...g.entries()];
+  const tot=m=>m.reduce((t,f)=>t+grams(f),0);
+  if(sort==='least')arr.sort((a,b)=>tot(a[1])-tot(b[1]));
+  if(sort==='qty')arr.sort((a,b)=>tot(b[1])-tot(a[1]));
+  return arr.map(([k,m])=>m.length===1?row(m[0]):groupTile(k,m)).join('');
+}
+function groupTile(k,m){
+  const f=m[0],sealed=m.reduce((a,x)=>a+x.sealed,0),parts=m.filter(x=>x.openG>0).sort((a,b)=>b.openG-a.openG);
+  const boxed=m.find(x=>x.sealed>0);
+  const art=boxed?boxArt(boxed):spoolArt(parts[0]||f);
+  const tags=[m.some(isLow)?'<span class="tag low">Low</span>':'',m.some(x=>x.confirm)?'<span class="tag chk">Check</span>':''].join('');
+  const sum=[sealed?`${sealed} sealed`:'',parts.length?`${parts.length} partial${parts.length>1?'s':''}`:''].filter(Boolean).join(' · ');
+  return `<button class="tile grp" data-g="${esc(k)}" style="--c:${safeHex(f.hex)}">
+  ${tags?`<span class="tags">${tags}</span>`:''}<span class="cnt">${sealed+parts.length}</span>
+  ${art}<span class="nm">${esc(f.color)}</span><span class="meta">${esc([f.material,f.code?'#'+f.code:''].filter(Boolean).join(' · '))}</span><span class="meta">${esc(sum)}</span>
+  ${parts.map(x=>`<span class="bar"><i style="width:${Math.round(x.openG/FULL*100)}%"></i></span>`).join('')}
+  <span class="meta">${fmtKg(m.reduce((a,x)=>a+grams(x),0))} kg total</span></button>`;
+}
+const parts0=m=>m.find(x=>x.openG>0)||m[0];
+function groupSheet(k,always){
+  const m=data.filter(f=>gkey(f)===k);if(!m.length)return close();
+  if(m.length===1&&!always){close();return manage(m[0].id)}
+  const f=m[0];
+  open(`<div class="mq"><h2>${spoolArt({...f,sealed:1,loc:''})}<span>${esc(f.color)}<small>${esc([f.brand,f.material,f.code?'#'+f.code:''].filter(Boolean).join(' · '))} · ${fmtKg(m.reduce((a,x)=>a+grams(x),0))} kg total</small></span></h2>
+  <div class="glist">${m.flatMap(x=>{const r=[];if(x.sealed>0)r.push({x,kind:'box'});if(x.openG>0)r.push({x,kind:'part'});if(!r.length)r.push({x,kind:'part'});return r}).sort((a,b)=>(a.kind==='box'?0:1)-(b.kind==='box'?0:1)).map(({x,kind})=>`<button class="gitem" data-id="${esc(x.id)}">${kind==='box'?boxArt(x):spoolArt(x)}<span><b>${kind==='box'?`${x.sealed} sealed box${x.sealed>1?'es':''}`:x.openG>0?`Partial · ${x.openG} g`:'Empty'}</b><small>${[x.refill?'refill':'',x.confirm?'check':''].filter(Boolean).join(' · ')}</small>${kind==='part'&&x.openG>0?`<span class="bar" style="--c:${safeHex(x.hex)}"><i style="width:${Math.round(x.openG/FULL*100)}%"></i></span>`:''}</span><em>›</em></button>`).join('')}</div>
+  <div class="addrow"><button class="btn" data-a="box">+ Sealed box</button><button class="btn" data-a="part">+ Partial spool</button></div>
+  <div class="acts"><button class="btn pri" data-a="done">Done</button></div></div>`);
+  $('#sheet').onclick=e=>{const it=e.target.closest('[data-id]');if(it){close();manage(it.dataset.id);return}const a=e.target.closest('[data-a]')?.dataset.a;
+    if(a==='done')return close();
+    if(a==='box'){const before=snapshot();addBox(f);save();chips();render();groupSheet(k,true);toast(`Added a ${f.color} box`,()=>{data=JSON.parse(before);save();chips();render();close()})}
+    if(a==='part'){const n=addPartial(parts0(m));save();chips();render();close();manage(n.id);toast('New partial — set how much is left')}};
+}
+function row(f){
+  const tags=[isOut(f)?'<span class="tag out">Out</span>':isLow(f)?'<span class="tag low">Low</span>':'',f.confirm?'<span class="tag chk" title="Confirm — a guess">Check</span>':''].join('');
+  const pct=f.openG>0?Math.round(f.openG/FULL*100):0;
+  const parts=[f.material,f.code?'#'+f.code:''].filter(Boolean);
+  const both=f.sealed>0&&f.openG>0;
+  const sub=both?`${f.sealed} sealed · 1 partial`:f.openG>0?(f.refill?'partial · refill':'partial'):`${f.sealed} sealed`;
+  return `<button class="tile item${isOut(f)?' isout':''}" data-id="${esc(f.id)}" style="--c:${safeHex(f.hex)}">
+  ${tags?`<span class="tags">${tags}</span>`:''}${f.sealed?`<span class="cnt" title="spools">${f.sealed+(f.openG>0?1:0)}</span>`:''}
+  ${f.sealed>0?boxArt(f):spoolArt(f)}<span class="nm">${esc(f.color)}</span><span class="meta">${parts.map(esc).join(' · ')}</span><span class="meta">${esc(sub)}</span>
+  ${f.openG>0?`<span class="bar"><i style="width:${pct}%"></i></span><span class="meta">${both?fmtKg(grams(f))+' kg total':f.openG+' g left'}</span>`:f.sealed>0?`<span class="meta">${fmtKg(grams(f))} kg</span>`:''}</button>`;
+}
+let empties=0;try{empties=+localStorage.getItem(KEY+'.empty')||0}catch(e){}
+const saveE=()=>{try{localStorage.setItem(KEY+'.empty',String(empties))}catch(e){};const n=document.getElementById('eN');if(n)n.textContent=empties};
+let want=[];try{want=JSON.parse(localStorage.getItem(KEY+'.want'))||[]}catch(e){}
+const saveWant=()=>{try{localStorage.setItem(KEY+'.want',JSON.stringify(want))}catch(e){}};
+const libItem=code=>{const l=LIB[code];return l&&{code,material:l[0],color:l[1],hex:l[2],hex2:l[3]}};
+function missingLib(){const have=new Set(data.filter(f=>!isOut(f)).map(f=>f.code));return Object.keys(LIB).filter(c=>/^PLA (Basic|Basic Gradient|Matte|Galaxy|Glow|Silk\+|Silk Multi)$/.test(LIB[c][0])&&!have.has(c)).map(libItem)}
+function renderMissing(){
+  const q=$('#q').value.trim().toLowerCase(),hit=x=>!q||`${x.color} ${x.code} ${x.material}`.toLowerCase().includes(q);
+  const miss=missingLib().filter(hit),out=data.filter(f=>isOut(f)&&hit(f));
+  const wl=want.map(libItem).filter(Boolean).filter(x=>missingLib().some(m=>m.code===x.code));
+  const tile=x=>`<button class="tile miss" data-m="${x.code}" style="--c:${x.hex}">${want.includes(x.code)?'<span class="star" title="On wishlist">★</span>':''}${spoolArt({hex:x.hex,hex2:x.hex2,sealed:1})}<span class="nm">${esc(x.color)}</span><span class="meta">${esc(x.material)} · #${x.code}</span></button>`;
+  let h=`<div class="wish"><div><b>${wl.length?`★ Wishlist · ${wl.length}`:'Your wishlist is empty'}</b><span>${wl.length?esc(wl.map(x=>x.color).join(', ')):'Tap a color you don’t have, then ★ to save it for your next order.'}</span></div>${wl.length?'<button class="btn" id="copyWish">Copy list</button>':''}</div>`;
+  if(out.length)h+=`<div class="group"><h2>Ran out</h2><span>${out.length} to restock</span></div><div class="grid">${out.map(row).join('')}</div>`;
+  const groups={};miss.forEach(x=>(groups[x.material]??=[]).push(x));
+  h+=Object.entries(groups).map(([k,v])=>`<div class="group"><h2>Bambu ${esc(k)}</h2><span>${v.length} color${v.length>1?'s':''} you don’t have</span></div><div class="grid">${v.sort((a,b)=>hue(a.hex)-hue(b.hex)).map(tile).join('')}</div>`).join('');
+  if(!out.length&&!miss.length)h+='<p class="empty">You have every color in the list.</p>';
+  h+='<p class="note">Bambu PLA Basic and Matte colors. Codes are from Bambu’s store and a community RFID list; swatches are approximate.</p>';
+  $('#list').innerHTML=h;
+  const cw=$('#copyWish');if(cw)cw.onclick=async()=>{const txt=wl.map(x=>`Bambu ${x.material} – ${x.color} (${x.code})`).join('\n');
+    try{await navigator.clipboard.writeText(txt);toast('Wishlist copied')}catch(e){open(`<h2>Wishlist</h2><div class="f"><label class="full">Select and copy<textarea style="height:180px">${esc(txt)}</textarea></label></div><div class="acts"><button class="btn pri" data-a="x">Done</button></div>`);$('#sheet').onclick=ev=>{if(ev.target.closest('[data-a]'))close()}}};
+}
+function missSheet(code){
+  const x=libItem(code);if(!x)return;
+  const draw=()=>{open(`<h2>${spoolArt({hex:x.hex,hex2:x.hex2,sealed:1})}<span>${esc(x.color)}<small>Bambu ${esc(x.material)} · #${x.code}<br>You don’t have this one</small></span></h2>
+   <button class="btn pri wide" data-a="buy">+ I have one now (1 sealed spool)</button>
+   <button class="btn wide" data-a="want">${want.includes(code)?'Remove from wishlist':'★ Add to wishlist'}</button>
+   <div class="acts"><button class="btn" data-a="x">Close</button></div>`);
+   $('#sheet').onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+     if(a==='x')return close();
+     if(a==='want'){want=want.includes(code)?want.filter(c=>c!==code):[...want,code];saveWant();render();chips();draw()}
+     if(a==='buy'){const before=snapshot();addCode(code);
+       want=want.filter(c=>c!==code);saveWant();close();commit(`Added ${x.color}`,before)}};
+  };draw();
+}
+var render;
+render=function(){
+  stats();
+    if(filter==='Missing'){renderMissing();return}
+  const items=data.filter(match).map(view);
+  const by={material:(a,b)=>a.material.localeCompare(b.material)||hue(a.hex)-hue(b.hex),color:(a,b)=>hue(a.hex)-hue(b.hex),qty:(a,b)=>grams(b)-grams(a),least:(a,b)=>grams(a)-grams(b),loc:(a,b)=>a.loc.localeCompare(b.loc)||hue(a.hex)-hue(b.hex)}[sort];
+  items.sort(by);
+  if(!items.length){$('#list').innerHTML=`<div class="empty"><p>No filament matches.</p>${(mat||shelf||chk||filter!=='All'||$('#q').value)?'<button class="btn pri" id="clrAll">Clear all filters</button>':''}</div>`;const cb=$('#clrAll');if(cb)cb.onclick=()=>{mat='';shelf='';chk=false;filter='All';$('#q').value='';$('#q').parentElement.classList.remove('has');chips();render()};return}
+  const key=sort==='material'?'material':sort==='loc'?'loc':null;
+  if(!key){$('#list').innerHTML=`<div class="grid">${tiles(items)}</div>`;return}
+  const groups={};items.forEach(f=>(groups[f[key]]??=[]).push(f));
+  $('#list').innerHTML=Object.entries(groups).map(([k,v])=>`<div class="group"><h2>${esc(k)}</h2><span>${new Set(v.map(gkey)).size} color${new Set(v.map(gkey)).size>1?'s':''} · ${fmtKg(v.reduce((a,f)=>a+grams(f),0))} kg</span></div><div class="grid">${tiles(v)}</div>`).join('');
+}
+const open=html=>{$('#sheet').innerHTML=html;$('#scrim').classList.add('on')};
+let onClose=null;
+const close=()=>{$('#scrim').classList.remove('on');const c=onClose;onClose=null;if(c)c()};
+function toast(msg,undoFn){
+  $('#toastMsg').textContent=msg;undo=undoFn||null;$('#toastUndo').style.display=undoFn?'':'none';
+  const t=$('#toast');t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),5000);
+}
+function snapshot(){return JSON.stringify(data)}
+function commit(msg,before){save();render();chips();if(msg)toast(msg,()=>{data=JSON.parse(before);save();render();chips()})}
+
+function edit(id){
+  const isNew=!id;
+  const f=isNew?mk(10100,1,{color:'',hex:'#2F9BFF',code:''}):data.find(x=>x.id===id);
+  open(`<div class="mq ed"><h2><span id="eSw">${spool(f)}</span><span>${isNew?'Add filament':esc(f.color)}<small>${isNew?'Type a color name or code':esc([f.material,f.code?'#'+f.code:'',fmtKg(grams(f))+' kg'].filter(Boolean).join(' · '))}</small></span><span class="etop"><button class="btn" data-q="cancel">Cancel</button><button class="btn pri" data-q="save">Save</button></span></h2>
+  <form class="f f6" id="ef">
+   <label class="c3">Code<input name="code" inputmode="numeric" value="${esc(f.code)}" placeholder="auto-fills"></label>
+   <label class="c3">Brand<input name="brand" value="${esc(f.brand)}"></label>
+   <label class="c5">Color<input name="color" value="${esc(f.color)}" required placeholder="Type a Bambu color name" autocomplete="off"></label>
+   <label class="c1">Swatch<input name="hex" type="color" value="${esc(f.hex)}"></label>
+   <div class="sug" id="nameSug"></div>
+   <label class="c6">Material<select name="material">${[...new Set([...MATS,f.material])].map(m=>`<option${m===f.material?' selected':''}>${esc(m)}</option>`).join('')}</select></label>
+   
+   <label class="c3">Sealed<div class="stepper"><button type="button" class="btn" data-s="-1" aria-label="One less">−</button><input name="sealed" type="number" inputmode="numeric" min="0" value="${f.sealed}"><button type="button" class="btn" data-s="1" aria-label="One more">+</button></div></label>
+   <label class="c3">Open spool g<input name="openG" type="number" inputmode="numeric" min="0" max="1000" value="${f.openG??''}" placeholder="none"></label>
+   <label class="c2">Print<input name="temp" value="${esc(f.temp)}"></label>
+   <label class="c2">Dry<input name="dry" value="${esc(f.dry)}"></label>
+   <label class="c2">Low at g<input name="lowAt" type="number" inputmode="numeric" min="0" value="${f.lowAt}"></label>
+   <label class="c4">Notes<input name="notes" value="${esc(f.notes)}"></label>
+   <label class="c2 chk"><input name="refill" type="checkbox"${f.refill?' checked':''}>Refill</label>
+  </form>
+  ${isNew?'':'<div class="acts"><button class="btn dng" data-q="del">Delete this filament</button></div>'}</div>`);
+  const form=$('#ef');
+  form.addEventListener('submit',e=>{e.preventDefault();document.activeElement?.blur();$('#sheet').querySelector('[data-q="save"]').click()});
+  form.insertAdjacentHTML('beforeend','<button type="submit" hidden></button>');
+  form.code.addEventListener('input',()=>{const l=LIB[form.code.value.trim()];if(l){form.material.value=l[0];form.color.value=l[1];form.hex.value=l[2];$('#eSw').innerHTML=spool({...f,hex:l[2]})}});
+  const fillLib=code=>{const l=LIB[code];if(!l)return;form.code.value=code;form.material.value=l[0];form.color.value=l[1];form.hex.value=l[2];$('#eSw').innerHTML=spool({...f,hex:l[2]});$('#nameSug').innerHTML=''};
+  const sugg=()=>{const q=form.color.value.trim().toLowerCase();const box=$('#nameSug');
+    if(q.length<2){box.innerHTML='';return}
+    const hits=Object.entries(LIB).filter(([c,l])=>l[1].toLowerCase().includes(q)).sort((a,b)=>(b[1][1].toLowerCase().startsWith(q))-(a[1][1].toLowerCase().startsWith(q))).slice(0,6);
+    const exact=hits.find(([c,l])=>l[1].toLowerCase()===q);
+    if(exact&&form.code.value.trim()===exact[0]){box.innerHTML='';return}
+    box.innerHTML=hits.length?`<span>Bambu code:</span>`+hits.map(([c,l])=>`<button type="button" data-lib="${c}"><i style="background:${l[2]}"></i>${esc(l[1])} <small>${esc(l[0].replace('PLA ',''))} · ${c}</small></button>`).join(''):'<span>No Bambu color by that name in the list</span>'};
+  form.color.addEventListener('input',sugg);
+  $('#nameSug').addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(b){e.stopPropagation();fillLib(b.dataset.lib)}});
+  form.hex.addEventListener('input',()=>$('#eSw').innerHTML=spool({...f,hex:form.hex.value,refill:form.refill.checked}));
+  $('#sheet').onclick=e=>{
+    const s=e.target.closest('[data-s]');if(s){form.sealed.value=Math.max(0,(+form.sealed.value||0)+ +s.dataset.s);return}
+    const q=e.target.closest('[data-q]')?.dataset.q;if(!q)return;
+    const before=snapshot();
+    if(q==='cancel')return close();
+    if(q==='use'){$('#useBox').style.display='grid';$('#useG').focus();return}
+    if(q==='useGo'){const g=+$('#useG').value||0;if(!(f.openG>0))return toast('No open spool — tap “Open a spool” first');f.openG=Math.max(0,f.openG-g);if(f.openG===0)f.openG=null;f.updated=Date.now();close();return commit(`Logged ${g} g of ${f.color}`,before)}
+    if(q==='openNew'){if(f.sealed<1)return toast('No sealed spools left');f.sealed--;f.openG=FULL;f.updated=Date.now();close();return commit(`Opened a ${f.color} spool`,before)}
+    if(q==='finish'){f.openG=null;f.updated=Date.now();close();return commit(`${f.color} spool marked empty`,before)}
+    if(q==='del'){data=data.filter(x=>x.id!==f.id);close();return commit(`Deleted ${f.color}`,before)}
+    if(q==='save'){
+      if(!form.color.value.trim()){form.color.focus();return}
+      const v=n=>form[n].value.trim();
+      const L=LIB[v('code')];
+      Object.assign(f,{hex2:L&&L[3]&&L[2].toLowerCase()===form.hex.value.toLowerCase()?L[3]:undefined,code:v('code'),brand:v('brand'),color:v('color'),material:v('material'),hex:form.hex.value,sealed:Math.max(0,parseInt(v('sealed'))||0),
+        openG:v('openG')===''?null:Math.min(FULL,Math.max(0,+v('openG'))),lowAt:+v('lowAt')||0,temp:v('temp'),dry:v('dry'),refill:form.refill.checked,notes:v('notes'),confirm:false,updated:Date.now()});
+      if(f.openG===0)f.openG=null;
+      if(isNew)data.push(f);
+      close();commit(isNew?`Added ${f.color}`:`Saved ${f.color}`,before);
+    }
+  };
+}
+// ---- Quick manage sheet: everything applies instantly, one Undo on close ----
+function manage(id){
+  const f=data.find(x=>x.id===id);if(!f)return;
+  const before=snapshot();
+  open(`<div class="mq">
+  <h2 id="mH"></h2>
+  <div class="blk srow"><span class="lbl">Sealed</span><button class="rb" data-a="s-" aria-label="One less sealed spool">−</button><b class="num" id="mS"></b><button class="rb" data-a="s+" aria-label="One more sealed spool">+</button><button class="openb" data-a="openNew" id="mOpen">Open one</button></div>
+  <div class="blk"><div class="lbl"><span>Open spool</span><span id="mG"></span></div>
+   <input type="range" id="mR" min="0" max="1000" step="10" aria-label="Grams left on open spool">
+   <div class="pills np"><button data-p="1000">Full</button><button data-p="750">¾</button><button data-p="500">½</button><button data-p="250">¼</button><button data-p="0">Empty</button></div>
+   <div class="pills np"><span class="lbl">Printed</span><button data-u="25">−25</button><button data-u="50">−50</button><button data-u="100">−100</button><button data-u="250">−250</button><input id="mU" type="number" inputmode="numeric" enterkeyhint="done" placeholder="g" aria-label="Other grams used"></div>
+  </div>
+  <div class="addrow"><span>Add another</span><button class="btn" data-a="box">+ Sealed box</button><button class="btn" data-a="part">+ Partial</button></div>
+  <div class="acts"><button class="btn" data-a="details">Details</button><span id="mOk"></span><button class="btn pri" data-a="done">Done</button></div>
+  </div>`);
+  const draw=()=>{
+    $('#mH').innerHTML=`${spool(f)}<span>${esc(f.color)}<small>${esc([f.brand,f.material,f.code?'#'+f.code:'',fmtKg(grams(f))+' kg'].filter(Boolean).join(' · '))}</small></span>`;
+    $('#mS').textContent=f.sealed;
+    $('#mR').value=f.openG||0;
+    $('#mG').textContent=f.openG>0?`${f.openG} g left`:'none open';
+    $('#mOpen').style.visibility=f.sealed>0?'':'hidden';
+    $('#mOpen').textContent=f.openG>0?'Swap new':'Open one';
+    $('#mOk').outerHTML=f.confirm?'<button class="btn" id="mOk" data-a="ok">✓ Looks right</button>':'<span id="mOk" hidden></span>';
+  };
+  let prevOpen=f.openG>0;
+  const apply=()=>{if(f.openG<=0)f.openG=null;if(prevOpen&&!(f.openG>0)&&!f.refill){empties++;saveE();toast('Spool emptied — +1 empty spool')}prevOpen=f.openG>0;f.updated=Date.now();save();chips();render();draw()};
+  const use=g=>{if(!(g>0))return;if(!(f.openG>0)){if(f.sealed>0){f.sealed--;f.openG=FULL}else return toast('Nothing left to use')}
+    f.openG=Math.max(0,f.openG-g);apply();toast(`−${g} g ${f.color}`)};
+  draw();
+  $('#mR').oninput=e=>{f.openG=+e.target.value;apply()};
+  $('#mU').onkeydown=e=>{if(e.key==='Enter'){use(+e.target.value);e.target.value='';e.target.blur()}};
+  $('#mU').onchange=e=>{if(e.target.value){use(+e.target.value);e.target.value=''}};
+  onClose=()=>{if(snapshot()!==before)commit(`Updated ${f.color}`,before)};
+  $('#sheet').onclick=e=>{
+    const p=e.target.closest('[data-p]');if(p){f.openG=+p.dataset.p;return apply()}
+    const u=e.target.closest('[data-u]');if(u)return use(+u.dataset.u);
+    const l=e.target.closest('[data-l]');if(l){f.loc=l.dataset.l;apply();chips();return}
+    const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+    if(a==='s-'){f.sealed=Math.max(0,f.sealed-1);apply()}
+    if(a==='s+'){f.sealed++;apply()}
+    if(a==='openNew'&&f.sealed>0){const swapped=f.openG>0;f.sealed--;f.openG=FULL;if(swapped&&!f.refill){empties++;saveE()}if(f.refill&&empties>0){empties--;saveE()}prevOpen=true;apply();toast(f.refill?`Loaded a ${f.color} refill onto an empty spool`:`Opened a ${f.color} spool`)}
+    if(a==='ok'){f.confirm=false;apply()}
+    if(a==='done')close();
+    if(a==='details'){close();edit(f.id)}
+    if(a==='box'){addBox(f);save();chips();render();draw();toast(`Added a ${f.color} box on the shelf`)}
+    if(a==='part'){close();const n=addPartial(f);save();chips();render();manage(n.id);toast('New partial — set how much is left')}
+  };
+}
+// ---- Restock picker: tap a color to add a sealed spool ----
+function addFlow(){
+  const before=snapshot();let added=0;
+  const lib=Object.entries(LIB).map(([code,[m,n,h]])=>({code,material:m,color:n,hex:h}));
+  open(`<h2>Add filament<small style="margin-left:auto;text-align:right" id="aN"></small></h2>
+  <input class="search" id="pq" type="search" enterkeyhint="done" placeholder="Search Bambu color or code…" autocomplete="off">
+  <p class="hint">Tap a color to add one sealed 1 kg spool. Tap again for more.</p>
+  <div class="lib" id="lib"></div>
+  <div class="acts"><button class="btn" data-a="custom">Other brand / custom</button><button class="btn pri" data-a="done">Done</button></div>`);
+  const have=code=>data.filter(f=>f.code===code&&!f.refill).reduce((a,f)=>a+f.sealed+(f.openG>0?1:0),0);
+  const draw=()=>{
+    const q=$('#pq').value.trim().toLowerCase();
+    $('#lib').innerHTML=lib.filter(x=>!q||`${x.color} ${x.code} ${x.material}`.toLowerCase().includes(q)).map(x=>{const n=have(x.code);
+      return `<button data-c="${x.code}">${n?`<span class="have">${n}</span>`:''}${spoolArt({hex:x.hex,hex2:x.hex2,sealed:1})}<b>${esc(x.color)}</b><small>${esc(x.material.replace('PLA ',''))} · ${x.code}</small></button>`}).join('');
+    $('#aN').textContent=added?`+${added} added`:'';
+  };
+  draw();
+  $('#pq').oninput=draw;
+  onClose=()=>{if(added)commit(`Added ${added} spool${added>1?'s':''}`,before)};
+  $('#sheet').onclick=e=>{
+    const c=e.target.closest('[data-c]');
+    if(c){const code=c.dataset.c;addCode(code);
+      added++;save();render();chips();draw();return}
+    const a=e.target.closest('[data-a]')?.dataset.a;
+    if(a==='done')close();
+    if(a==='custom'){close();edit(null)}
+  };
+}
+let dl=null;try{window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function csv(){
+  const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[['Brand','Material','Color','Code','Sealed spools','Open spool g','Total kg','Refill','To check','Notes']];
+  [...data].sort((a,b)=>a.material.localeCompare(b.material)||a.color.localeCompare(b.color)).forEach(f=>rows.push([f.brand,f.material,f.color,f.code,f.sealed,f.openG??'',(grams(f)/1000).toFixed(2),f.refill?'yes':'',f.confirm?'yes':'',f.notes]));
+  return rows.map(r=>r.map(q).join(',')).join('\r\n');
+}
+function backup(){
+  const pack=()=>JSON.stringify({app:'Filament Inventory',saved:today(),data,want,empties});
+  open(`<div class="mq"><h2>Backup &amp; export</h2>
+  <div class="blk"><div class="lbl"><span>Save to Files on your iPhone</span></div>
+   ${dl?`<button class="btn pri wide" data-b="savejson">Save backup file</button>
+   <button class="btn wide" data-b="savecsv">Save as spreadsheet (CSV)</button>
+   <p class="hint">In the share sheet that opens, choose <b>Save to Files</b>. The CSV opens in Numbers or Excel.</p>`
+   :`<p class="hint">Saving files isn’t available in this view. Use Copy below and paste into a note instead.</p>`}
+  </div>
+  <div class="blk"><div class="lbl"><span>Restore</span></div>
+   <div class="f" style="margin-top:6px"><label class="full">Choose a backup file from Files<input type="file" id="bkFile" accept=".json,.txt,application/json"></label></div>
+   <details style="margin-top:8px"><summary class="hint">Copy / paste backup text</summary>
+   <div class="f" style="margin-top:6px"><label class="full"><textarea id="bk" style="height:100px">${esc(pack())}</textarea></label></div>
+   <div class="acts"><button class="btn" data-b="copy">Copy</button><button class="btn" data-b="restore">Restore from text</button></div></details>
+  </div>
+  <div class="acts"><button class="btn dng" data-b="reset">Reset to photo inventory</button><button class="btn pri" data-b="close">Done</button></div></div>`);
+  const restore=txt=>{try{const o=JSON.parse(txt),d=Array.isArray(o)?o:o.data;if(!Array.isArray(d))throw 0;const before=snapshot();data=d;if(!Array.isArray(o)&&Array.isArray(o.want)){want=o.want;saveWant()}if(!Array.isArray(o)&&o.empties>=0){empties=+o.empties;saveE()}close();commit('Restored backup',before)}catch(e){toast('That backup could not be read')}};
+  $('#bkFile').onchange=e=>{const file=e.target.files[0];if(file)file.text().then(restore)};
+  $('#sheet').onclick=async e=>{
+    const b=e.target.closest('[data-b]')?.dataset.b;if(!b)return;
+    if(b==='close')return close();
+    if(b==='savejson'||b==='savecsv'){
+      const j=b==='savejson',filename=j?`Filament Inventory backup ${today()}.json`:`Filament Inventory ${today()}.csv`;
+      try{await dl.save({filename,data:j?pack():csv()});toast('Saved '+filename)}catch(err){toast('Not saved')}
+    }
+    if(b==='copy'){try{await navigator.clipboard.writeText($('#bk').value);toast('Backup copied')}catch(err){$('#bk').select();toast('Select all and copy manually')}}
+    if(b==='restore')restore($('#bk').value);
+    if(b==='reset'){const before=snapshot();data=SEED();SHIPMENTS.forEach(applyShip);close();commit('Reset to photo inventory',before)}
+  };
+}
+$('#list').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m)return missSheet(m.dataset.m);const g=e.target.closest('[data-g]');if(g)return groupSheet(g.dataset.g);const it=e.target.closest('.item');if(it){const f=data.find(x=>x.id===it.dataset.id);if(f)groupSheet(gkey(f),true)}});
+($('#shelf')||document.createElement('div')).addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m)return missSheet(m.dataset.m);const it=e.target.closest('[data-id]');if(it)manage(it.dataset.id)});
+$('#filters').addEventListener('click',e=>{const c=e.target.closest('[data-f]');if(c){filter=c.dataset.f;chips();render()}});
+$('#shelves').addEventListener('click',e=>{if(e.target.closest('[data-chk]')){chk=!chk;chips();render()}});
+$('#shelves').addEventListener('change',e=>{const t=e.target;if(t.id==='matSel')mat=t.value;if(t.id==='locSel')shelf=t.value;if(t.id==='sort')sort=t.value;chips();render()});
+
+$('#q').addEventListener('input',()=>{chips();render()});
+$('#emptBox').onclick=()=>{open(`<div class="mq"><h2>Empty spools<small style="margin-left:auto">Ready for refills</small></h2>
+  <div class="blk srow2"><button class="rb" data-e="-1" aria-label="One less">−</button><b class="num" id="eN2">${empties}</b><button class="rb" data-e="1" aria-label="One more">+</button></div>
+  <p class="hint">Goes up by itself when a spool runs empty, and down when you open a refill.</p>
+  <div class="acts"><button class="btn pri" data-e="done">Done</button></div></div>`);
+  $('#sheet').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;if(b.dataset.e==='done')return close();empties=Math.max(0,empties+ +b.dataset.e);saveE();$('#eN2').textContent=empties}};saveE();
+// Keyboard: Done/return closes it; tapping anywhere that isn't a field closes it
+const clearSearch=inp=>{inp.value='';inp.dispatchEvent(new Event('input',{bubbles:true}))};
+document.addEventListener('click',e=>{const c=e.target.closest('.sdone');if(c){const inp=c.closest('.sbox').querySelector('input');clearSearch(inp);inp.blur()}
+  const x=e.target.closest('.sclr');if(x){const inp=x.parentElement.querySelector('input');clearSearch(inp);inp.focus()}});
+document.addEventListener('input',e=>{const f=e.target.closest?.('.sfield');if(f)f.classList.toggle('has',!!e.target.value)});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.sclr,.sdone'))e.preventDefault()},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.matches('input')&&!t.closest('#ef')){e.preventDefault();t.blur()}});
+document.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&a.matches('input,textarea,select')&&!e.target.closest('input,textarea,select,label,.sug,.sdone,.sclr'))a.blur()},true);
+$('#alert').onclick=()=>{if(!$('#colorsView').hidden)showTab('spools');filter='Low / out';shelf='';mat='';chk=false;chips();render();document.querySelector('.tools').scrollIntoView({behavior:'smooth'})};
+let cMat='',cSeg='all',cSort='code';
+function renderColors(){
+  const q=$('#cq').value.trim().toLowerCase();
+  const mats=[...new Set(Object.values(LIB).map(l=>l[0]))];
+  const owned=code=>data.filter(f=>f.code===code&&!isOut(f)).reduce((a,f)=>a+f.sealed+(f.openG>0?1:0),0);
+  const boxes=code=>data.filter(f=>f.code===code).reduce((a,f)=>a+f.sealed,0),partials=code=>data.filter(f=>f.code===code&&f.openG>0).length;
+  const all=Object.entries(LIB).map(([code,[m,n,h,h2]])=>({code,m,n,h,h2}));
+  const base=all.filter(x=>(!cMat||(cMat.startsWith('fam:')?fam(x.m)===cMat.slice(4):x.m===cMat))&&(!q||`${x.n} ${x.code} ${x.m}`.toLowerCase().includes(q)));
+  const segF={all:()=>true,have:x=>owned(x.code)>0,need:x=>!owned(x.code),want:x=>want.includes(x.code)};
+  const seg=[['all','All'],['have','On Hand'],['need','Don’t have'],['want','★ Wishlist']];
+  $('#cseg').innerHTML=`<div class="seg" role="tablist" style="grid-template-columns:repeat(4,minmax(0,1fr))">${seg.map(([k,l])=>`<button role="tab" aria-selected="${k===cSeg}" data-cs="${k}"><b>${l}</b><span>${base.filter(segF[k]).length}</span></button>`).join('')}</div>`;
+  const fams=[...new Set(mats.map(fam))].sort();
+  const mopts=[['','Any'],...fams.flatMap(F=>{const ms=mats.filter(m=>fam(m)===F).sort();return ms.length>1?[['fam:'+F,'All '+F],...ms.map(m=>[m,m])]:ms.map(m=>[m,m])})];
+  $('#cpk').innerHTML=`<label class="pick${cMat?' on':''}"><span>Material</span><b>${esc(cMat?(mopts.find(o=>o[0]===cMat)||mopts[0])[1]:'Material')}</b><select id="cMatSel" aria-label="Material">${mopts.map(([v,t])=>`<option value="${esc(v)}"${v===cMat?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`+
+    `<label class="pick ico${cSort!=='code'?' on':''}" title="Sort"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg><select id="cSortSel" aria-label="Sort by">${[['code','Number'],['name','Name'],['color','Color']].map(([v,t])=>`<option value="${v}"${v===cSort?' selected':''}>${t}</option>`).join('')}</select></label>`;
+  const items=base.filter(segF[cSeg]).sort(cSort==='name'?(a,b)=>a.n.localeCompare(b.n):cSort==='color'?(a,b)=>hue(a.h)-hue(b.h):(a,b)=>a.code.localeCompare(b.code));
+  const g={};items.forEach(x=>(g[x.m]??=[]).push(x));
+  $('#cl').innerHTML=Object.entries(g).map(([m,v])=>{const have=v.filter(x=>owned(x.code)).length;
+    return `<div class="cgrp"><h3>${esc(m)}</h3><span>${cSeg!=='all'||!have||have===v.length?`${v.length} color${v.length>1?'s':''}`:`you have ${have} of ${v.length}`}</span></div><div class="crows">${v.map(x=>{const n=owned(x.code);
+      return `<button class="crow" data-cc="${x.code}"><span class="dot" style="background:${x.h2?`linear-gradient(135deg,${x.h},${x.h2})`:x.h}"></span><span class="cn">${esc(x.n)}</span><span class="cc">${x.code}</span><span class="hvs">${(()=>{const bx=boxes(x.code),pt=partials(x.code);return (bx?`<span class="hv" title="Sealed boxes"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 4l3-3h11l-3 3zM12 4l3-3v7l-3 3zM1 4h11v7H1z" fill="currentColor"/></svg>${bx}</span>`:'')+(pt?`<span class="hv pt" title="Partial spools"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>${pt}</span>`:'')||'<span class="hv no">—</span>'})()}</span><span class="st${want.includes(x.code)?' on':''}" aria-label="Wishlist">★</span></button>`}).join('')}</div>`}).join('')||'<p class="empty">No color matches.</p>';
+}
+$('#cq').addEventListener('input',renderColors);
+$('#cseg').addEventListener('click',e=>{const c=e.target.closest('[data-cs]');if(c){cSeg=c.dataset.cs;renderColors()}});
+$('#cpk').addEventListener('change',e=>{if(e.target.id==='cMatSel')cMat=e.target.value;if(e.target.id==='cSortSel')cSort=e.target.value;renderColors()});
+$('#cl').addEventListener('click',e=>{const r=e.target.closest('[data-cc]');if(!r)return;const code=r.dataset.cc;
+  if(e.target.closest('.st')){want=want.includes(code)?want.filter(c=>c!==code):[...want,code];saveWant();render();renderColors();return}
+  const hit=data.find(f=>f.code===code);if(hit)groupSheet(gkey(hit),true);else missSheet(code)});
+let tab='spools';
+function showTab(t){
+  try{const w=JSON.parse(localStorage.getItem(KEY+'.want'));if(Array.isArray(w))want=w}catch(e){}
+  if(t==='add')return addFlow();
+  if(t==='more')return backup();
+  tab=t;const c=t==='colors';
+  $('#colorsView').hidden=!c;$('#spoolsView').hidden=c;document.querySelector('.tools').hidden=c;
+  document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  if(c)renderColors();else{chips();render()}window.scrollTo(0,0);
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
+const _render=render;render=function(){_render();if(tab==='colors')renderColors()};
+$('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('#toastUndo').onclick=()=>{if(undo)undo();$('#toast').classList.remove('on')};
+save();chips();render();
+if(newShip.length){const n=newShip.reduce((t,s)=>t+s.items.reduce((a,i)=>a+(i.n||1),0),0);toast(`Added ${n} new spool${n>1?'s':''}`)};
+}
+</script>
+</body>
+</html>
