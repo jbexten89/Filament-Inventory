@@ -33,6 +33,13 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:980px;margin:0 auto;padding:0 16px}
 .num{font-variant-numeric:tabular-nums;font-weight:300;letter-spacing:-.02em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.mi{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:8px;border-radius:50%;border:1px solid var(--line,#2a2f38);background:transparent;color:var(--mute);font:italic 700 12px/1 Georgia,serif;vertical-align:3px;padding:0;cursor:pointer}
+.minfo h2 small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
+.minfo dl{margin:10px 0 4px;display:grid;grid-template-columns:76px 1fr;gap:10px 12px;font-size:15px;line-height:1.4}
+.minfo dt{color:var(--mute);font-size:13px;padding-top:1px}.minfo dd{margin:0}
+.bestfor{font-size:13px;color:var(--mute);margin:8px 2px 4px;line-height:1.4}.bestfor b{color:var(--ink);font-weight:600;margin-right:4px}
+.bestfor .lnk{background:none;border:0;color:#2F9BFF;font:inherit;padding:0 2px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -560,13 +567,35 @@ function groupTile(k,m){
   <span class="meta">${fmtKg(m.reduce((a,x)=>a+grams(x),0))} kg total</span></button>`;
 }
 const parts0=m=>m.find(x=>x.openG>0)||m[0];
+
+const MATINFO={
+ pla:{n:'PLA',best:'Everyday prints: prototypes, toys, organizers, decor, cosplay props.',why:'Easiest to print, crisp detail, almost no warping, many colors.',avoid:'Heat and sun. It softens around 55 °C, so not for car interiors, dishwashers or outdoor parts.',tip:'Bambu “Basic” and most generic PLA (like FilaCube) fall here.'},
+ grad:{n:'PLA Gradient',best:'Vases, lamps, figurines and gifts where the color shift is the point.',why:'Prints like PLA Basic; color slowly changes along the spool.',avoid:'Same limits as PLA (heat, sun). Small parts may only show one color.',tip:'Taller prints and spiral vase mode show off the gradient best.'},
+ matte:{n:'PLA Matte',best:'Display pieces: architectural models, miniatures, cosplay, nameplates.',why:'Flat, chalky finish hides layer lines and looks premium with no sanding.',avoid:'Parts that need to flex or take impact; it is a bit more brittle than Basic.',tip:'Great for multicolor (AMS) prints because colors read cleanly.'},
+ silk:{n:'PLA Silk',best:'Shiny decorative prints: vases, trophies, ornaments, statues.',why:'Glossy metallic sheen.',avoid:'Functional or load-bearing parts; layer bonding is weaker than Basic.',tip:'Print a little slower and hotter for the best shine.'},
+ silkmulti:{n:'PLA Silk Multi-Color',best:'Eye-catching vases, ornaments and gifts with two or three colors side by side.',why:'Silk shine with colors that change depending on the viewing angle.',avoid:'Functional parts, same as Silk. Tiny prints hide the effect.',tip:'Round, symmetric shapes show the color split best.'},
+ galaxy:{n:'PLA Galaxy',best:'Decor, gifts, panels and covers where you want a sparkle finish.',why:'Glitter flecks hide layer lines and small flaws.',avoid:'Same heat and sun limits as PLA.',tip:'Large flat or gently curved surfaces show the sparkle best.'},
+ glow:{n:'PLA Glow',best:'Glow-in-the-dark signs, light-switch covers, toys, markers and Halloween prints.',why:'Charges in light and glows for a while in the dark.',avoid:'The standard brass nozzle; the glow powder is abrasive.',tip:'Use a hardened steel nozzle. Thicker walls glow brighter.'},
+ petg:{n:'PETG',best:'Functional parts: brackets, mounts, outdoor items, enclosures, mechanical pieces.',why:'Tougher and more flexible than PLA, handles heat to about 70 °C, good UV and chemical resistance.',avoid:'Very fine detail and bridging; it strings more than PLA.',tip:'Keep it dry; damp PETG strings and pops. Use glue stick on smooth PEI plates so it doesn’t bond too hard.'},
+ petgmatte:{n:'PETG Matte',best:'Functional parts that should also look good: covers, housings, mounts.',why:'PETG strength with a flat finish that hides layer lines.',avoid:'Same as PETG: fine detail and bridging.',tip:'Keep it dry. Note: #33100 is Bambu PETG HF White, so check that entry.'},
+ tpu:{n:'TPU',best:'Flexible parts: phone cases, gaskets, bumpers, feet, grips.',why:'Rubbery and nearly unbreakable.',avoid:'The AMS; feed it from the external spool holder.',tip:'Print slowly and keep it dry.'},
+ abs:{n:'ABS / ASA',best:'Hot or outdoor parts: car parts, fixtures, enclosures (ASA for sun).',why:'Handles about 100 °C; ASA also resists UV.',avoid:'An open printer; it warps and gives off fumes.',tip:'Print with the enclosure closed and the room ventilated.'}
+};
+function matInfo(m){const l=(m||'').toLowerCase();const k=/tpu/.test(l)?'tpu':/abs|asa/.test(l)?'abs':/petg/.test(l)?(/matte/.test(l)?'petgmatte':'petg'):/glow/.test(l)?'glow':/galaxy/.test(l)?'galaxy':/silk.*multi|multi.*silk/.test(l)?'silkmulti':/silk/.test(l)?'silk':/gradient/.test(l)?'grad':/matte/.test(l)?'matte':/pla/.test(l)?'pla':'';return k?MATINFO[k]:null}
+const infoBtn=m=>matInfo(m)?`<button class="mi" data-mi="${esc(m)}" aria-label="What ${esc(m)} is best for">i</button>`:'';
+function matSheet(m){const i=matInfo(m);if(!i)return;
+  open(`<div class="mq minfo"><h2 style="display:block">${esc(m)}${i.n.toLowerCase()!==m.toLowerCase()?`<small>${esc(i.n)}</small>`:''}</h2>
+  <dl><dt>Best for</dt><dd>${esc(i.best)}</dd><dt>Why</dt><dd>${esc(i.why)}</dd><dt>Avoid</dt><dd>${esc(i.avoid)}</dd><dt>Tip</dt><dd>${esc(i.tip)}</dd></dl>
+  <div class="acts"><button class="btn pri" data-a="done">Done</button></div></div>`);
+  $('#sheet').onclick=e=>{if(e.target.closest('[data-a="done"]'))close()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mi]');if(b){e.stopPropagation();matSheet(b.dataset.mi)}},true);
 function groupSheet(k,always){
   const m=data.filter(f=>gkey(f)===k);if(!m.length)return close();
   if(m.length===1&&!always){close();return manage(m[0].id)}
   const f=m[0];
   open(`<div class="mq"><h2>${spoolArt({...f,sealed:1,loc:''})}<span>${esc(f.color)}<small>${esc([f.brand,f.material,f.code?'#'+f.code:''].filter(Boolean).join(' · '))} · ${fmtKg(m.reduce((a,x)=>a+grams(x),0))} kg total</small></span></h2>
   <div class="glist">${m.flatMap(x=>{const r=[];if(x.sealed>0)r.push({x,kind:'box'});if(x.openG>0)r.push({x,kind:'part'});if(!r.length)r.push({x,kind:'part'});return r}).sort((a,b)=>(a.kind==='box'?0:1)-(b.kind==='box'?0:1)).map(({x,kind})=>`<button class="gitem" data-id="${esc(x.id)}">${kind==='box'?boxArt(x):spoolArt(x)}<span><b>${kind==='box'?`${x.sealed} sealed box${x.sealed>1?'es':''}`:x.openG>0?`Partial · ${x.openG} g`:'Empty'}</b><small>${[x.refill?'refill':'',x.confirm?'check':''].filter(Boolean).join(' · ')}</small>${kind==='part'&&x.openG>0?`<span class="bar" style="--c:${safeHex(x.hex)}"><i style="width:${Math.round(x.openG/FULL*100)}%"></i></span>`:''}</span><em>›</em></button>`).join('')}</div>
-  <div class="addrow"><button class="btn" data-a="box">+ Sealed box</button><button class="btn" data-a="part">+ Partial spool</button></div>
+  ${matInfo(f.material)?`<p class="bestfor"><b>Best for</b> ${esc(matInfo(f.material).best)} <button class="lnk" data-mi="${esc(f.material)}">More</button></p>`:''}<div class="addrow"><button class="btn" data-a="box">+ Sealed box</button><button class="btn" data-a="part">+ Partial spool</button></div>
   <div class="acts"><button class="btn pri" data-a="done">Done</button></div></div>`);
   $('#sheet').onclick=e=>{const it=e.target.closest('[data-id]');if(it){close();manage(it.dataset.id);return}const a=e.target.closest('[data-a]')?.dataset.a;
     if(a==='done')return close();
@@ -598,7 +627,7 @@ function renderMissing(){
   let h=`<div class="wish"><div><b>${wl.length?`★ Wishlist · ${wl.length}`:'Your wishlist is empty'}</b><span>${wl.length?esc(wl.map(x=>x.color).join(', ')):'Tap a color you don’t have, then ★ to save it for your next order.'}</span></div>${wl.length?'<button class="btn" id="copyWish">Copy list</button>':''}</div>`;
   if(out.length)h+=`<div class="group"><h2>Ran out</h2><span>${out.length} to restock</span></div><div class="grid">${out.map(row).join('')}</div>`;
   const groups={};miss.forEach(x=>(groups[x.material]??=[]).push(x));
-  h+=Object.entries(groups).map(([k,v])=>`<div class="group"><h2>Bambu ${esc(k)}</h2><span>${v.length} color${v.length>1?'s':''} you don’t have</span></div><div class="grid">${v.sort((a,b)=>hue(a.hex)-hue(b.hex)).map(tile).join('')}</div>`).join('');
+  h+=Object.entries(groups).map(([k,v])=>`<div class="group"><h2>Bambu ${esc(k)}${infoBtn(k)}</h2><span>${v.length} color${v.length>1?'s':''} you don’t have</span></div><div class="grid">${v.sort((a,b)=>hue(a.hex)-hue(b.hex)).map(tile).join('')}</div>`).join('');
   if(!out.length&&!miss.length)h+='<p class="empty">You have every color in the list.</p>';
   h+='<p class="note">Bambu PLA Basic and Matte colors. Codes are from Bambu’s store and a community RFID list; swatches are approximate.</p>';
   $('#list').innerHTML=h;
@@ -629,7 +658,7 @@ render=function(){
   const key=sort==='material'?'material':sort==='loc'?'loc':null;
   if(!key){$('#list').innerHTML=`<div class="grid">${tiles(items)}</div>`;return}
   const groups={};items.forEach(f=>(groups[f[key]]??=[]).push(f));
-  $('#list').innerHTML=Object.entries(groups).map(([k,v])=>`<div class="group"><h2>${esc(k)}</h2><span>${new Set(v.map(gkey)).size} color${new Set(v.map(gkey)).size>1?'s':''} · ${fmtKg(v.reduce((a,f)=>a+grams(f),0))} kg</span></div><div class="grid">${tiles(v)}</div>`).join('');
+  $('#list').innerHTML=Object.entries(groups).map(([k,v])=>`<div class="group"><h2>${esc(k)}${infoBtn(k)}</h2><span>${new Set(v.map(gkey)).size} color${new Set(v.map(gkey)).size>1?'s':''} · ${fmtKg(v.reduce((a,f)=>a+grams(f),0))} kg</span></div><div class="grid">${tiles(v)}</div>`).join('');
 }
 const open=html=>{$('#sheet').innerHTML=html;$('#scrim').classList.add('on')};
 let onClose=null;
@@ -851,7 +880,7 @@ function renderColors(){
   const items=base.filter(segF[cSeg]).sort(cSort==='name'?(a,b)=>a.n.localeCompare(b.n):cSort==='color'?(a,b)=>hue(a.h)-hue(b.h):(a,b)=>a.code.localeCompare(b.code));
   const g={};items.forEach(x=>(g[x.m]??=[]).push(x));
   $('#cl').innerHTML=Object.entries(g).map(([m,v])=>{const have=v.filter(x=>owned(x.code)).length;
-    return `<div class="cgrp"><h3>${esc(m)}</h3><span>${cSeg!=='all'||!have||have===v.length?`${v.length} color${v.length>1?'s':''}`:`you have ${have} of ${v.length}`}</span></div><div class="crows">${v.map(x=>{const n=owned(x.code);
+    return `<div class="cgrp"><h3>${esc(m)}${infoBtn(m)}</h3><span>${cSeg!=='all'||!have||have===v.length?`${v.length} color${v.length>1?'s':''}`:`you have ${have} of ${v.length}`}</span></div><div class="crows">${v.map(x=>{const n=owned(x.code);
       return `<button class="crow" data-cc="${x.code}"><span class="dot" style="background:${x.h2?`linear-gradient(135deg,${x.h},${x.h2})`:x.h}"></span><span class="cn">${esc(x.n)}</span><span class="cc">${x.code}</span><span class="hvs">${(()=>{const bx=boxes(x.code),pt=partials(x.code);return (bx?`<span class="hv" title="Sealed boxes"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 4l3-3h11l-3 3zM12 4l3-3v7l-3 3zM1 4h11v7H1z" fill="currentColor"/></svg>${bx}</span>`:'')+(pt?`<span class="hv pt" title="Partial spools"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>${pt}</span>`:'')||'<span class="hv no">—</span>'})()}</span><span class="st${want.includes(x.code)?' on':''}" aria-label="Wishlist">★</span></button>`}).join('')}</div>`}).join('')||'<p class="empty">No color matches.</p>';
 }
 $('#cq').addEventListener('input',renderColors);
