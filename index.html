@@ -62,6 +62,16 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .rcancel{display:block;margin:6px auto 0;background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline}
 .rchk{display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0 4px}
 .btn.wide{width:100%}
+
+.qrow .sbox{flex:0 0 46px!important;min-width:46px!important}
+.qrow:has(.search:focus) .sbox{flex:1 1 auto!important}
+.qrow:not(:has(.search:focus)) .search{padding-right:0;color:transparent;caret-color:transparent}
+.qrow:not(:has(.search:focus)) .search::placeholder{color:transparent}
+.qrow:not(:has(.search:focus)) .sclr{display:none!important}
+.qrow:has(.search:not(:placeholder-shown)):not(:has(.search:focus)) .search{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+#shelves,#cpk{flex:1 1 auto!important;min-width:0}
+#shelves .pick:not(.ico):not(.tog),#cpk .pick:not(.ico){flex:1 1 0;min-width:0;padding:0 19px 0 8px!important}
+#shelves .pick b,#cpk .pick b{max-width:none!important;font-size:14px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -386,7 +396,9 @@ const LIB={
 // Overture colors (hex from Overture's hex code list; PETG Black/White estimated)
 const ovc=c=>/^OV-/.test(c||'');const cshow=c=>c&&!ovc(c)?'#'+c:'';
 [['OV-PLA-Orange','PLA','Orange','#FF8E24'],['OV-PLA-ColdWhite','PLA','Cold White','#FFFFFF'],['OV-PLA-RoyalSilver','PLA','Royal Silver','#C6CDD2'],['OV-PLA-LightBlue','PLA','Light Blue','#3ABBDE'],['OV-PLA-OliveGreen','PLA','Olive Green','#97A014'],['OV-PLA-Black','PLA','Black','#1A1A1A'],['OV-PLA-LightGrey','PLA','Light Grey','#C7D4D6'],['OV-PLA-Chocolate','PLA','Chocolate','#57361C'],['OV-PLA-GlowinDarkGreen','PLA','Glow in Dark Green','#EBF1E0'],['OV-PLA-LightGreen','PLA','Light Green','#8FFFA2'],['OV-PLA-Yellow','PLA','Yellow','#E6B535'],['OV-PLA-FreshRed','PLA','Fresh Red','#E31A1F'],['OV-PLA-White','PLA','White','#FFFEFA'],['OV-PLA-SpaceGrey','PLA','Space Grey','#63646B'],['OV-PLA-CementGray','PLA','Cement Gray','#697272'],['OV-PLA-SakuraPink','PLA','Sakura Pink','#FFD1D1'],['OV-PLA-JeansRed','PLA','Jeans Red','#FF706B'],['OV-PLA-LightYellow','PLA','Light Yellow','#EFFF8A'],['OV-PLA-Red','PLA','Red','#E9301E'],['OV-PLA-Green','PLA','Green','#00C26B'],['OV-PLA-Wine','PLA','Wine','#BE133B'],['OV-PLA-RoyalGold','PLA','Royal Gold','#FFCB47'],['OV-PLA-MorningBlue','PLA','Morning Blue','#8FEEFF'],['OV-PLA-Pink','PLA','Pink','#F09BB5'],['OV-PLA-JeansBlue','PLA','Jeans Blue','#43729B'],['OV-PLA-HighlightYellow','PLA','Highlight Yellow','#E4FF33'],['OV-PLA-GrayBlue','PLA','Gray Blue','#81BAC1'],['OV-PLA-SparkleBlack','PLA','Sparkle Black','#202020'],['OV-PLA-RoyalCopper','PLA','Royal Copper','#A47456'],['OV-PLA-LemonYellow','PLA','Lemon Yellow','#FFED29'],['OV-PLA-Brown','PLA','Brown','#D7A86A'],['OV-PLA-MetallicGray','PLA','Metallic Gray','#8B98AC'],['OV-PLA-SparklePurple','PLA','Sparkle Purple','#7701B2'],['OV-PLA-Purple','PLA','Purple','#6F4AB2'],['OV-PLA-Blue','PLA','Blue','#033877'],['OV-MAT-ReposeGray','PLA Matte','Repose Gray','#B1A498'],['OV-MAT-CarbonFiberBlack','PLA Matte','Carbon Fiber Black','#1A1A1A'],['OV-MAT-JeansRed','PLA Matte','Jeans Red','#F76E6E'],['OV-MAT-BrickRed','PLA Matte','Brick Red','#D22D2F'],['OV-MAT-Red','PLA Matte','Red','#EB3B41'],['OV-MAT-White','PLA Matte','White','#E6DEDE'],['OV-MAT-LightGrey','PLA Matte','Light Grey','#BAC4C4'],['OV-MAT-Black','PLA Matte','Black','#1D1E1E'],['OV-MAT-LightBrown','PLA Matte','Light Brown','#EDD5A6'],['OV-MAT-LightPink','PLA Matte','Light Pink','#F7E6DE'],['OV-MAT-Chocolate','PLA Matte','Chocolate','#503529'],['OV-MAT-Pink','PLA Matte','Pink','#FFE0E1'],['OV-MAT-Wood','PLA Matte','Wood','#CAAC78'],['OV-MAT-Blue','PLA Matte','Blue','#005DA4'],['OV-MAT-LightBlue','PLA Matte','Light Blue','#99FFFA'],['OV-MAT-BabyPink','PLA Matte','Baby Pink','#FFE0E0'],['OV-MAT-Orange','PLA Matte','Orange','#F3C102'],['OV-MAT-DarkOrange','PLA Matte','Dark Orange','#DC4116'],['OV-MAT-LightOrange','PLA Matte','Light Orange','#F2B87B'],['OV-MAT-LightGreen','PLA Matte','Light Green','#AFDEB9'],['OV-MAT-Skin','PLA Matte','Skin','#F0DDC2'],['OV-MAT-Yellow','PLA Matte','Yellow','#EFDC4C'],['OV-MAT-LightTeal','PLA Matte','Light Teal','#C7FFE3'],['OV-MAT-PaleGreen','PLA Matte','Pale Green','#BECBA8'],['OV-MAT-GrassGreen','PLA Matte','Grass Green','#CEFF5C'],['OV-MAT-ArmyGreen','PLA Matte','Army Green','#6E8451'],['OV-MAT-Green','PLA Matte','Green','#519F62'],['OV-MAT-ButterYellow','PLA Matte','Butter Yellow','#FCFAA6'],['OV-MAT-Turquoise','PLA Matte','Turquoise','#60F0E7'],['OV-MAT-BambooGreen','PLA Matte','Bamboo Green','#A1D66B'],['OV-MAT-JeansBlue','PLA Matte','Jeans Blue','#6787AD'],['OV-MAT-Purple','PLA Matte','Purple','#8C69B5'],['OV-MAT-Lavender','PLA Matte','Lavender','#7E5777'],['OV-MAT-NavyBlue','PLA Matte','Navy Blue','#072E4E'],['OV-MAT-Lilac','PLA Matte','Lilac','#ECD1FF'],['OV-MAT-SlateGray','PLA Matte','Slate Gray','#4F6B86'],['OV-MAT-GrayGreen','PLA Matte','Gray Green','#666F60'],['OV-MAT-OrangeRed','PLA Matte','Orange-Red','#FCAB59','#F02800'],['OV-MAT-BlueRed','PLA Matte','Blue-Red','#0074BD','#F00024'],['OV-MAT-LightBlueYellow','PLA Matte','Light Blue-Yellow','#B8FFFF','#FFF49E'],['OV-MAT-BlackWhite','PLA Matte','Black-White','#000000','#FFFFFF'],['OV-SLK-Red','PLA Silk','Red','#DA445A'],['OV-SLK-FreshRed','PLA Silk','Fresh Red','#CC0201'],['OV-SLK-Silver','PLA Silk','Silver','#818FA0'],['OV-SLK-White','PLA Silk','White','#DDD4CA'],['OV-SLK-Gray','PLA Silk','Gray','#394658'],['OV-SLK-RoseRed','PLA Silk','Rose Red','#9B0350'],['OV-SLK-Pink','PLA Silk','Pink','#DF877C'],['OV-SLK-SilverPink','PLA Silk','Silver Pink','#A8726B'],['OV-SLK-Copper','PLA Silk','Copper','#CE5D4C'],['OV-SLK-NeonGreen','PLA Silk','Neon Green','#91C800'],['OV-SLK-Green','PLA Silk','Green','#018E63'],['OV-SLK-Purple','PLA Silk','Purple','#7769BC'],['OV-SLK-Blue','PLA Silk','Blue','#0353BA'],['OV-SLK-Yellow','PLA Silk','Yellow','#ECC403'],['OV-SLK-Orange','PLA Silk','Orange','#F44703'],['OV-SLK-Gold','PLA Silk','Gold','#F9E352'],['OV-SLK-GoldSilver','PLA Silk','Gold-Silver','#FFCB1F','#B2C2C7'],['OV-SLK-GreenSilver','PLA Silk','Green-Silver','#00C28E','#606B6C'],['OV-SLK-BlueSilver','PLA Silk','Blue-Silver','#009DE0','#D1DBEA'],['OV-PETG-Black','PETG','Black','#111111'],['OV-PETG-White','PETG','White','#F2F2EE'],['OV-PETG-SpaceGrey','PETG','Space Grey','#76797D'],['OV-PETG-Gold','PETG','Gold','#CE8D00'],['OV-PETG-Magenta','PETG','Magenta','#C80181'],['OV-PETG-Brown','PETG','Brown','#A47C48'],['OV-PETG-Yellow','PETG','Yellow','#FFC946'],['OV-PETG-SparkleBlue','PETG','Sparkle Blue','#253F56'],['OV-PRO-Purple','PLA Professional','Purple','#7659B5'],['OV-PRO-DarkBlue','PLA Professional','Dark Blue','#003B80'],['OV-PRO-HighlightYellow','PLA Professional','Highlight Yellow','#EBFF57'],['OV-PRO-SilverMetal','PLA Professional','Silver Metal','#C9D0D4'],['OV-PRO-Green','PLA Professional','Green','#0CCF81'],['OV-PRO-GrayBlue','PLA Professional','Gray Blue','#8FBBC1'],['OV-PRO-Brown','PLA Professional','Brown','#AB713E'],['OV-PRO-Chocolate','PLA Professional','Chocolate','#50311E'],['OV-PRO-Red','PLA Professional','Red','#FF0505'],['OV-PRO-Wine','PLA Professional','Wine','#800020'],['OV-PRO-SakuraPink','PLA Professional','Sakura Pink','#FEC2C2'],['OV-PRO-FreshRed','PLA Professional','Fresh Red','#F00000'],['OV-PRO-Pink','PLA Professional','Pink','#F092B3'],['OV-PRO-JeansRed','PLA Professional','Jeans Red','#CE4F4E'],['OV-PRO-Orange','PLA Professional','Orange','#FF852E'],['OV-PRO-MoonlightSilver','PLA Professional','Moonlight Silver','#D5DCDD'],['OV-RCK-FossilRock','Rock PLA','Fossil Rock','#C2C0BA'],['OV-RCK-RockWhite','Rock PLA','Rock White','#FFFFFF'],['OV-RCK-SedimentaryRock','Rock PLA','Sedimentary Rock','#C4B199'],['OV-RCK-TurquoiseGreen','Rock PLA','Turquoise Green','#86DACD']].forEach(([k,m,n,h,h2])=>{LIB[k]=h2?[m,n,h,h2]:[m,n,h]});
-const MATS=['PLA Basic','PLA Basic Gradient','PLA Matte','PLA Silk+','PLA Silk Multi','PLA Galaxy','PLA Glow','PLA Silk','PLA-CF','PETG','PETG HF','PETG Matte','PLA','PLA 2','ABS','ASA','TPU','PC','PA','Support','Other'];
+const BRANDS=['Bambu Lab','Overture','FilaCube','Elegoo','eSun','Hatchbox','Inland','Polymaker','Prusament','Sunlu','Creality','Anycubic'];
+const brandShort=b=>b==='Bambu Lab'?'Bambu':b;
+const MATS=['PLA Basic','PLA Basic Gradient','PLA Matte','PLA Silk+','PLA Silk Multi','PLA Galaxy','PLA Glow','PLA Silk','PLA-CF','PETG','PETG HF','PETG Matte','PLA','PLA 2','PLA Professional','Rock PLA','ABS','ASA','TPU','PC','PA','Support','Other'];
 const LOCS=['Shelf','Spool rack','AMS','Dry box','Printer'];
 const mk=(code,sealed,extra={})=>{const l=LIB[code]||['PLA Basic','?','#888'];return Object.assign({id:'f'+code+Math.random().toString(36).slice(2,6),brand:ovc(code)?'Overture':'Bambu Lab',material:l[0],color:l[1],hex:l[2],hex2:l[3],code:String(code),sealed,openG:null,loc:'Shelf',refill:false,temp:ovc(code)?(/PETG/.test(l[0])?'230–250 °C':'190–220 °C'):'190–230 °C',dry:ovc(code)&&/PETG/.test(l[0])?'65 °C, 4–6 h':'55 °C, 8 h',lowAt:250,notes:'',confirm:false,updated:Date.now()},extra)};
 const SEED=()=>[
@@ -478,14 +490,14 @@ function chips(){
   const b=data.filter(base),n={All:b.length,'Sealed only':b.filter(f=>status(f,'Sealed only')).length,Partials:b.filter(f=>status(f,'Partials')).length,'Low / out':b.filter(f=>status(f,'Low / out')).length,Missing:missingLib().length+data.filter(isOut).length};
   const seg=[['All','All'],['Sealed only','Sealed'],['Partials','Partials'],['Low / out','Low'],['Missing','Don’t have']];
   $('#filters').innerHTML=`<div class="seg" role="tablist">${seg.map(([k,l])=>`<button role="tab" aria-selected="${k===filter}" data-f="${esc(k)}"><b>${l}</b><span>${n[k]}</span></button>`).join('')}</div>`;
-  const mats=[...new Set(data.map(f=>f.material))].sort();
+  const mats=[...new Set(data.filter(f=>!brd||f.brand===brd).map(f=>f.material))].sort();const brands=[...new Set(data.map(f=>f.brand).filter(Boolean))].sort();
   const locs=locsAll().filter(l=>data.some(f=>f.loc===l));
   const conf=data.filter(f=>f.confirm).length;
   if(!conf)chk=false;
   const sel=(id,label,val,opts)=>`<label class="pick${val?' on':''}"><span>${label}</span><b>${esc(val?(opts.find(o=>o[0]===val)||opts[0])[1]:label)}</b><select id="${id}" aria-label="${label}">${opts.map(([v,t])=>`<option value="${esc(v)}"${v===val?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
   const miss=filter==='Missing';
   $('#shelves').classList.toggle('miss',miss);
-  $('#shelves').innerHTML=(miss?'':sel('matSel','Material',mat,[['','Any'],...[...new Set(mats.map(fam))].sort().flatMap(F=>{const ms=mats.filter(m=>fam(m)===F);return ms.length>1?[['fam:'+F,'All '+F],...ms.map(m=>[m,matLabel(m)])]:ms.map(m=>[m,matLabel(m)])})])+'')+
+  $('#shelves').innerHTML=(miss||brands.length<2?'':sel('brdSel','Brand',brd,[['','Any'],...brands.map(b=>[b,brandShort(b)])]))+(miss?'':sel('matSel','Material',mat,[['','Any'],...[...new Set(mats.map(fam))].sort().flatMap(F=>{const ms=mats.filter(m=>fam(m)===F);return ms.length>1?[['fam:'+F,'All '+F],...ms.map(m=>[m,matLabel(m)])]:ms.map(m=>[m,matLabel(m)])})])+'')+
     `<label class="pick ico${sort!=='material'?' on':''}" title="Sort"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg><select id="sort" aria-label="Sort by">${[['material','Material'],['brand','Brand'],['color','Color'],['qty','Most stock'],['least','Least left']].map(([v,t])=>`<option value="${v}"${v===sort?' selected':''}>${t}</option>`).join('')}</select></label>`+
     (conf&&!miss?`<button class="pick tog${chk?' on':''}" data-chk aria-pressed="${chk}" title="Only spools to check"><span>To check</span><b>✓ ${conf}</b></button>`:'');
 }
@@ -495,6 +507,7 @@ function base(f){
   const q=$('#q').value.trim().toLowerCase();
   if(q&&!`${f.color} ${f.code} ${f.material} ${f.brand} ${f.loc} ${f.notes}`.toLowerCase().includes(q))return false;
   if(shelf&&f.loc!==shelf)return false;
+  if(brd&&f.brand!==brd)return false;
   if(mat&&(mat.startsWith('fam:')?fam(f.material)!==mat.slice(4):f.material!==mat))return false;
   if(chk&&!f.confirm)return false;
   return true;
@@ -681,7 +694,7 @@ render=function(){
   const items=data.filter(match).map(view);
   const by={material:(a,b)=>a.material.localeCompare(b.material)||hue(a.hex)-hue(b.hex),brand:(a,b)=>(a.brand||'Other').localeCompare(b.brand||'Other')||a.material.localeCompare(b.material)||hue(a.hex)-hue(b.hex),color:(a,b)=>hue(a.hex)-hue(b.hex),qty:(a,b)=>grams(b)-grams(a),least:(a,b)=>grams(a)-grams(b),loc:(a,b)=>a.loc.localeCompare(b.loc)||hue(a.hex)-hue(b.hex)}[sort];
   items.sort(by);
-  if(!items.length){$('#list').innerHTML=`<div class="empty"><p>No filament matches.</p>${(mat||shelf||chk||filter!=='All'||$('#q').value)?'<button class="btn pri" id="clrAll">Clear all filters</button>':''}</div>`;const cb=$('#clrAll');if(cb)cb.onclick=()=>{mat='';shelf='';chk=false;filter='All';$('#q').value='';$('#q').parentElement.classList.remove('has');chips();render()};return}
+  if(!items.length){$('#list').innerHTML=`<div class="empty"><p>No filament matches.</p>${(mat||brd||shelf||chk||filter!=='All'||$('#q').value)?'<button class="btn pri" id="clrAll">Clear all filters</button>':''}</div>`;const cb=$('#clrAll');if(cb)cb.onclick=()=>{mat='';brd='';shelf='';chk=false;filter='All';$('#q').value='';$('#q').parentElement.classList.remove('has');chips();render()};return}
   const key=sort==='material'?'material':sort==='brand'?'brand':sort==='loc'?'loc':null;
   if(!key){$('#list').innerHTML=`<div class="grid">${tiles(items)}</div>`;return}
   const groups={};items.forEach(f=>(groups[f[key]||'Other']??=[]).push(f));
@@ -703,8 +716,8 @@ function edit(id){
   open(`<div class="mq ed"><h2><span id="eSw">${spool(f)}</span><span>${isNew?'Add filament':esc(f.color)}<small>${isNew?'Type a color name or code':esc([f.material,cshow(f.code),fmtKg(grams(f))+' kg'].filter(Boolean).join(' · '))}</small></span><span class="etop"><button class="btn" data-q="cancel">Cancel</button><button class="btn pri" data-q="save">Save</button></span></h2>
   <form class="f f6" id="ef">
    <label class="c3">Code<input name="code" inputmode="numeric" value="${esc(f.code)}" placeholder="auto-fills"></label>
-   <label class="c3">Brand<input name="brand" value="${esc(f.brand)}"></label>
-   <label class="c5">Color<input name="color" value="${esc(f.color)}" required placeholder="Type a Bambu color name" autocomplete="off"></label>
+   <label class="c3">Brand<select name="brand">${[...new Set([...BRANDS,...data.map(x=>x.brand).filter(Boolean),f.brand].filter(Boolean))].map(b=>`<option${b===f.brand?' selected':''}>${esc(b)}</option>`).join('')}<option value="__other">Other…</option></select></label>
+   <label class="c5">Color<input name="color" value="${esc(f.color)}" required placeholder="Type a color name" autocomplete="off"></label>
    <label class="c1">Swatch<input name="hex" type="color" value="${esc(f.hex)}"></label>
    <div class="sug" id="nameSug"></div>
    <label class="c6">Material<select name="material">${[...new Set([...MATS,f.material])].map(m=>`<option${m===f.material?' selected':''}>${esc(m)}</option>`).join('')}</select></label>
@@ -722,13 +735,15 @@ function edit(id){
   form.addEventListener('submit',e=>{e.preventDefault();document.activeElement?.blur();$('#sheet').querySelector('[data-q="save"]').click()});
   form.insertAdjacentHTML('beforeend','<button type="submit" hidden></button>');
   form.code.addEventListener('input',()=>{const l=LIB[form.code.value.trim()];if(l){form.material.value=l[0];form.color.value=l[1];form.hex.value=l[2];$('#eSw').innerHTML=spool({...f,hex:l[2]})}});
-  const fillLib=code=>{const l=LIB[code];if(!l)return;form.code.value=code;if(ovc(code))form.brand.value='Overture';form.material.value=l[0];form.color.value=l[1];form.hex.value=l[2];$('#eSw').innerHTML=spool({...f,hex:l[2]});$('#nameSug').innerHTML=''};
+  const fillLib=code=>{const l=LIB[code];if(!l)return;form.code.value=code;form.brand.value=ovc(code)?'Overture':'Bambu Lab';form.material.value=l[0];form.color.value=l[1];form.hex.value=l[2];$('#eSw').innerHTML=spool({...f,hex:l[2]});$('#nameSug').innerHTML=''};
   const sugg=()=>{const q=form.color.value.trim().toLowerCase();const box=$('#nameSug');
     if(q.length<2){box.innerHTML='';return}
-    const hits=Object.entries(LIB).filter(([c,l])=>l[1].toLowerCase().includes(q)).sort((a,b)=>(b[1][1].toLowerCase().startsWith(q))-(a[1][1].toLowerCase().startsWith(q))).slice(0,6);
+    const B=form.brand.value;if(B!=='Bambu Lab'&&B!=='Overture'){box.innerHTML='';return}
+    const hits=Object.entries(LIB).filter(([c,l])=>(B==='Overture')===ovc(c)&&l[1].toLowerCase().includes(q)).sort((a,b)=>(b[1][1].toLowerCase().startsWith(q))-(a[1][1].toLowerCase().startsWith(q))).slice(0,6);
     const exact=hits.find(([c,l])=>l[1].toLowerCase()===q);
     if(exact&&form.code.value.trim()===exact[0]){box.innerHTML='';return}
-    box.innerHTML=hits.length?`<span>Bambu code:</span>`+hits.map(([c,l])=>`<button type="button" data-lib="${c}"><i style="background:${l[2]}"></i>${esc(l[1])} <small>${esc(l[0].replace('PLA ',''))} · ${c}</small></button>`).join(''):'<span>No Bambu color by that name in the list</span>'};
+    box.innerHTML=hits.length?`<span>${B==='Overture'?'Overture':'Bambu code'}:</span>`+hits.map(([c,l])=>`<button type="button" data-lib="${c}"><i style="background:${l[2]}"></i>${esc(l[1])} <small>${esc(ovc(c)?l[0]:l[0].replace('PLA ',''))}${ovc(c)?'':' · '+c}</small></button>`).join(''):`<span>No ${brandShort(B)} color by that name in the list</span>`};
+  form.brand.addEventListener('change',()=>{if(form.brand.value==='__other'){const n=(prompt('Brand name')||'').trim();if(n){const o=document.createElement('option');o.textContent=n;form.brand.insertBefore(o,form.brand.lastElementChild);form.brand.value=n}else form.brand.value=f.brand||'Bambu Lab'}sugg()});
   form.color.addEventListener('input',sugg);
   $('#nameSug').addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(b){e.stopPropagation();fillLib(b.dataset.lib)}});
   form.hex.addEventListener('input',()=>$('#eSw').innerHTML=spool({...f,hex:form.hex.value,refill:form.refill.checked}));
@@ -878,7 +893,7 @@ $('#list').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(
 ($('#shelf')||document.createElement('div')).addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m)return missSheet(m.dataset.m);const it=e.target.closest('[data-id]');if(it)manage(it.dataset.id)});
 $('#filters').addEventListener('click',e=>{const c=e.target.closest('[data-f]');if(c){filter=c.dataset.f;chips();render()}});
 $('#shelves').addEventListener('click',e=>{if(e.target.closest('[data-chk]')){chk=!chk;chips();render()}});
-$('#shelves').addEventListener('change',e=>{const t=e.target;if(t.id==='matSel')mat=t.value;if(t.id==='locSel')shelf=t.value;if(t.id==='sort')sort=t.value;chips();render()});
+$('#shelves').addEventListener('change',e=>{const t=e.target;if(t.id==='matSel')mat=t.value;if(t.id==='brdSel'){brd=t.value;mat=''}if(t.id==='locSel')shelf=t.value;if(t.id==='sort')sort=t.value;chips();render()});
 
 $('#q').addEventListener('input',()=>{chips();render()});
 $('#emptBox').onclick=()=>{open(`<div class="mq"><h2>Empty spools<small style="margin-left:auto">Ready for refills</small></h2>
@@ -895,21 +910,22 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest('.sclr,.sdone'))
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.matches('input')&&!t.closest('#ef')){e.preventDefault();t.blur()}});
 document.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&a.matches('input,textarea,select')&&!e.target.closest('input,textarea,select,label,.sug,.sdone,.sclr'))a.blur()},true);
 $('#alert').onclick=()=>{if(!$('#colorsView').hidden)showTab('spools');filter='Low / out';shelf='';mat='';chk=false;chips();render();document.querySelector('.tools').scrollIntoView({behavior:'smooth'})};
-let cMat='',cSeg='all',cSort='code';
+let brd='';
+let cMat='',cBrd='',cSeg='all',cSort='code';
 function renderColors(){
   const q=$('#cq').value.trim().toLowerCase();
-  const lab=(c,m)=>ovc(c)?'Overture '+m:m;const mats=[...new Set(Object.entries(LIB).map(([c,l])=>lab(c,l[0])))];
+  const lab=(c,m)=>ovc(c)?'Overture '+m:m;const mats=[...new Set(Object.entries(LIB).filter(([c])=>!cBrd||(cBrd==='Overture')===ovc(c)).map(([c,l])=>lab(c,l[0])))];
   const owned=code=>data.filter(f=>f.code===code&&!isOut(f)).reduce((a,f)=>a+f.sealed+(f.openG>0?1:0),0);
   const boxes=code=>data.filter(f=>f.code===code).reduce((a,f)=>a+f.sealed,0),partials=code=>data.filter(f=>f.code===code&&f.openG>0).length;
   const ord={};Object.keys(LIB).forEach((c,i)=>ord[c]=i);
   const all=Object.entries(LIB).map(([code,[m,n,h,h2]])=>({code,m:lab(code,m),n,h,h2}));
-  const base=all.filter(x=>(!cMat||(cMat.startsWith('fam:')?fam(x.m)===cMat.slice(4):x.m===cMat))&&q.split(/\s+/).every(w=>`${x.n} ${ovc(x.code)?'':x.code} ${x.m}`.toLowerCase().includes(w)));
+  const base=all.filter(x=>(!cBrd||(cBrd==='Overture')===ovc(x.code))&&(!cMat||(cMat.startsWith('fam:')?fam(x.m)===cMat.slice(4):x.m===cMat))&&q.split(/\s+/).every(w=>`${x.n} ${ovc(x.code)?'':x.code} ${x.m}`.toLowerCase().includes(w)));
   const segF={all:()=>true,have:x=>owned(x.code)>0,need:x=>!owned(x.code),want:x=>want.includes(x.code)};
   const seg=[['all','All'],['have','On Hand'],['need','Don’t have'],['want','★ Wishlist']];
   $('#cseg').innerHTML=`<div class="seg" role="tablist" style="grid-template-columns:repeat(4,minmax(0,1fr))">${seg.map(([k,l])=>`<button role="tab" aria-selected="${k===cSeg}" data-cs="${k}"><b>${l}</b><span>${base.filter(segF[k]).length}</span></button>`).join('')}</div>`;
   const fams=[...new Set(mats.map(fam))].sort();
   const mopts=[['','Any'],...fams.flatMap(F=>{const ms=mats.filter(m=>fam(m)===F).sort();return ms.length>1?[['fam:'+F,'All '+F],...ms.map(m=>[m,m])]:ms.map(m=>[m,m])})];
-  $('#cpk').innerHTML=`<label class="pick${cMat?' on':''}"><span>Material</span><b>${esc(cMat?(mopts.find(o=>o[0]===cMat)||mopts[0])[1]:'Material')}</b><select id="cMatSel" aria-label="Material">${mopts.map(([v,t])=>`<option value="${esc(v)}"${v===cMat?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`+
+  $('#cpk').innerHTML=`<label class="pick${cBrd?' on':''}"><span>Brand</span><b>${cBrd?brandShort(cBrd):'Brand'}</b><select id="cBrdSel" aria-label="Brand">${[['','Any'],['Bambu Lab','Bambu'],['Overture','Overture']].map(([v,t])=>`<option value="${v}"${v===cBrd?' selected':''}>${t}</option>`).join('')}</select></label><label class="pick${cMat?' on':''}"><span>Material</span><b>${esc(cMat?(mopts.find(o=>o[0]===cMat)||mopts[0])[1]:'Material')}</b><select id="cMatSel" aria-label="Material">${mopts.map(([v,t])=>`<option value="${esc(v)}"${v===cMat?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`+
     `<label class="pick ico${cSort!=='code'?' on':''}" title="Sort"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg><select id="cSortSel" aria-label="Sort by">${[['code','Number'],['name','Name'],['color','Color']].map(([v,t])=>`<option value="${v}"${v===cSort?' selected':''}>${t}</option>`).join('')}</select></label>`;
   const items=base.filter(segF[cSeg]).sort(cSort==='name'?(a,b)=>a.n.localeCompare(b.n):cSort==='color'?(a,b)=>hue(a.h)-hue(b.h):(a,b)=>ovc(a.code)&&ovc(b.code)?a.n.localeCompare(b.n):ord[a.code]-ord[b.code]);
   const g={};items.forEach(x=>(g[x.m]??=[]).push(x));
@@ -919,7 +935,7 @@ function renderColors(){
 }
 $('#cq').addEventListener('input',renderColors);
 $('#cseg').addEventListener('click',e=>{const c=e.target.closest('[data-cs]');if(c){cSeg=c.dataset.cs;renderColors()}});
-$('#cpk').addEventListener('change',e=>{if(e.target.id==='cMatSel')cMat=e.target.value;if(e.target.id==='cSortSel')cSort=e.target.value;renderColors()});
+$('#cpk').addEventListener('change',e=>{if(e.target.id==='cMatSel')cMat=e.target.value;if(e.target.id==='cBrdSel'){cBrd=e.target.value;cMat=''}if(e.target.id==='cSortSel')cSort=e.target.value;renderColors()});
 $('#cl').addEventListener('click',e=>{const r=e.target.closest('[data-cc]');if(!r)return;const code=r.dataset.cc;
   if(e.target.closest('.st')){want=want.includes(code)?want.filter(c=>c!==code):[...want,code];saveWant();render();renderColors();return}
   const hit=data.find(f=>f.code===code);if(hit)groupSheet(gkey(hit),true);else missSheet(code)});
