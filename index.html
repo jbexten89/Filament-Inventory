@@ -486,7 +486,7 @@ function chips(){
   const miss=filter==='Missing';
   $('#shelves').classList.toggle('miss',miss);
   $('#shelves').innerHTML=(miss?'':sel('matSel','Material',mat,[['','Any'],...[...new Set(mats.map(fam))].sort().flatMap(F=>{const ms=mats.filter(m=>fam(m)===F);return ms.length>1?[['fam:'+F,'All '+F],...ms.map(m=>[m,matLabel(m)])]:ms.map(m=>[m,matLabel(m)])})])+'')+
-    `<label class="pick ico${sort!=='material'?' on':''}" title="Sort"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg><select id="sort" aria-label="Sort by">${[['material','Material'],['color','Color'],['qty','Most stock'],['least','Least left']].map(([v,t])=>`<option value="${v}"${v===sort?' selected':''}>${t}</option>`).join('')}</select></label>`+
+    `<label class="pick ico${sort!=='material'?' on':''}" title="Sort"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg><select id="sort" aria-label="Sort by">${[['material','Material'],['brand','Brand'],['color','Color'],['qty','Most stock'],['least','Least left']].map(([v,t])=>`<option value="${v}"${v===sort?' selected':''}>${t}</option>`).join('')}</select></label>`+
     (conf&&!miss?`<button class="pick tog${chk?' on':''}" data-chk aria-pressed="${chk}" title="Only spools to check"><span>To check</span><b>✓ ${conf}</b></button>`:'');
 }
 const fam=m=>(m||'').split(' ')[0];
@@ -679,12 +679,12 @@ render=function(){
   stats();
     if(filter==='Missing'){renderMissing();return}
   const items=data.filter(match).map(view);
-  const by={material:(a,b)=>a.material.localeCompare(b.material)||hue(a.hex)-hue(b.hex),color:(a,b)=>hue(a.hex)-hue(b.hex),qty:(a,b)=>grams(b)-grams(a),least:(a,b)=>grams(a)-grams(b),loc:(a,b)=>a.loc.localeCompare(b.loc)||hue(a.hex)-hue(b.hex)}[sort];
+  const by={material:(a,b)=>a.material.localeCompare(b.material)||hue(a.hex)-hue(b.hex),brand:(a,b)=>(a.brand||'Other').localeCompare(b.brand||'Other')||a.material.localeCompare(b.material)||hue(a.hex)-hue(b.hex),color:(a,b)=>hue(a.hex)-hue(b.hex),qty:(a,b)=>grams(b)-grams(a),least:(a,b)=>grams(a)-grams(b),loc:(a,b)=>a.loc.localeCompare(b.loc)||hue(a.hex)-hue(b.hex)}[sort];
   items.sort(by);
   if(!items.length){$('#list').innerHTML=`<div class="empty"><p>No filament matches.</p>${(mat||shelf||chk||filter!=='All'||$('#q').value)?'<button class="btn pri" id="clrAll">Clear all filters</button>':''}</div>`;const cb=$('#clrAll');if(cb)cb.onclick=()=>{mat='';shelf='';chk=false;filter='All';$('#q').value='';$('#q').parentElement.classList.remove('has');chips();render()};return}
-  const key=sort==='material'?'material':sort==='loc'?'loc':null;
+  const key=sort==='material'?'material':sort==='brand'?'brand':sort==='loc'?'loc':null;
   if(!key){$('#list').innerHTML=`<div class="grid">${tiles(items)}</div>`;return}
-  const groups={};items.forEach(f=>(groups[f[key]]??=[]).push(f));
+  const groups={};items.forEach(f=>(groups[f[key]||'Other']??=[]).push(f));
   $('#list').innerHTML=Object.entries(groups).map(([k,v])=>`<div class="group"><h2>${esc(k)}${infoBtn(k)}</h2><span>${new Set(v.map(gkey)).size} color${new Set(v.map(gkey)).size>1?'s':''} · ${fmtKg(v.reduce((a,f)=>a+grams(f),0))} kg</span></div><div class="grid">${tiles(v)}</div>`).join('');
 }
 const open=html=>{$('#sheet').innerHTML=html;$('#scrim').classList.add('on')};
