@@ -886,7 +886,7 @@ function backup(){
    <div class="f" style="margin-top:6px"><label class="full"><textarea id="bk" style="height:100px">${esc(pack())}</textarea></label></div>
    <div class="acts"><button class="btn" data-b="copy">Copy</button><button class="btn" data-b="restore">Restore from text</button></div></details>
   </div>
-  <div class="acts"><button class="btn dng" data-b="reset">Reset to photo inventory</button><button class="btn pri" data-b="close">Done</button></div></div>`);
+  <div class="acts"><button class="btn pri" data-b="close" style="flex:1">Done</button></div></div>`);
   const restore=txt=>{try{const o=JSON.parse(txt),d=Array.isArray(o)?o:o.data;if(!Array.isArray(d))throw 0;const before=snapshot();data=d;if(!Array.isArray(o)&&Array.isArray(o.want)){want=o.want;saveWant()}if(!Array.isArray(o)&&o.empties>=0){empties=+o.empties;saveE()}if(!Array.isArray(o)&&Array.isArray(o.noLow)){noLow=o.noLow;saveNoLow()}close();commit('Restored backup',before)}catch(e){toast('That backup could not be read')}};
   $('#bkFile').onchange=e=>{const file=e.target.files[0];if(file)file.text().then(restore)};
   $('#sheet').onclick=async e=>{
@@ -898,7 +898,6 @@ function backup(){
     }
     if(b==='copy'){try{await navigator.clipboard.writeText($('#bk').value);toast('Backup copied')}catch(err){$('#bk').select();toast('Select all and copy manually')}}
     if(b==='restore')restore($('#bk').value);
-    if(b==='reset'){const before=snapshot();data=SEED();SHIPMENTS.forEach(applyShip);close();commit('Reset to photo inventory',before)}
   };
 }
 $('#list').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m)return missSheet(m.dataset.m);const g=e.target.closest('[data-g]');if(g)return groupSheet(g.dataset.g);const it=e.target.closest('.item');if(it){const f=data.find(x=>x.id===it.dataset.id);if(f)groupSheet(gkey(f),true)}});
