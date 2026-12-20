@@ -72,6 +72,11 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #shelves,#cpk{flex:1 1 auto!important;min-width:0}
 #shelves .pick:not(.ico):not(.tog),#cpk .pick:not(.ico){flex:1 1 0;min-width:0;padding:0 19px 0 8px!important}
 #shelves .pick b,#cpk .pick b{max-width:none!important;font-size:14px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.lowtog{display:flex;gap:12px;align-items:center;margin:12px 2px 2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.lowtog input{width:22px;height:22px;accent-color:#2F9BFF;flex:none}
+.lowtog b{display:block;font-size:15px;font-weight:600}.lowtog small{display:block;font-size:12.5px;color:var(--mute)}
+.tag.mute{background:#ffffff14;padding:2px 6px}
 </style>
 </head>
 <body>
@@ -485,7 +490,9 @@ const grams=f=>f.sealed*FULL+(f.openG||0);
 const isOut=f=>grams(f)<=0;
 // Low is judged per color: all boxes + partials of that color together
 const colorG=f=>{const k=gkey(f);return data.reduce((t,x)=>gkey(x)===k?t+grams(x):t,0)};
-const isLow=f=>{if(isOut(f))return false;const t=colorG(f);return t>0&&t<=f.lowAt};
+let noLow=(()=>{try{return JSON.parse(localStorage.getItem(KEY+'.noLow'))||[]}catch(e){return []}})();
+const saveNoLow=()=>{try{localStorage.setItem(KEY+'.noLow',JSON.stringify(noLow))}catch(e){}};
+const isLow=f=>{if(isOut(f)||noLow.includes(gkey(f)))return false;const t=colorG(f);return t>0&&t<=f.lowAt};
 const fmtKg=g=>(g/1000).toFixed(g%1000?1:0);
 
 function chips(){
@@ -601,7 +608,7 @@ function groupTile(k,m){
   const f=m[0],sealed=m.reduce((a,x)=>a+x.sealed,0),parts=m.filter(x=>x.openG>0).sort((a,b)=>b.openG-a.openG);
   const boxed=m.find(x=>x.sealed>0);
   const art=boxed?boxArt(boxed):spoolArt(parts[0]||f);
-  const tags=[m.some(isLow)?'<span class="tag low">Low</span>':'',m.some(x=>x.confirm)?'<span class="tag chk">Check</span>':''].join('');
+  const tags=[m.some(isLow)?'<span class="tag low">Low</span>':'',noLow.includes(k)?'<span class="tag mute" title="Low warnings off">🔕</span>':'',m.some(x=>x.confirm)?'<span class="tag chk">Check</span>':''].join('');
   const sum=[sealed?`${sealed} sealed`:'',parts.length?`${parts.length} partial${parts.length>1?'s':''}`:''].filter(Boolean).join(' · ');
   return `<button class="tile grp" data-g="${esc(k)}" style="--c:${safeHex(f.hex)}">
   ${tags?`<span class="tags">${tags}</span>`:''}<span class="cnt">${sealed+parts.length}</span>
@@ -639,14 +646,16 @@ function groupSheet(k,always){
   open(`<div class="mq"><h2>${spoolArt({...f,sealed:1,loc:''})}<span>${esc(f.color)}<small>${esc([f.brand,f.material,cshow(f.code)].filter(Boolean).join(' · '))} · ${fmtKg(m.reduce((a,x)=>a+grams(x),0))} kg total</small></span></h2>
   <div class="glist">${m.flatMap(x=>{const r=[];if(x.sealed>0)r.push({x,kind:'box'});if(x.openG>0)r.push({x,kind:'part'});if(!r.length)r.push({x,kind:'part'});return r}).sort((a,b)=>(a.kind==='box'?0:1)-(b.kind==='box'?0:1)).map(({x,kind})=>`<button class="gitem" data-id="${esc(x.id)}">${kind==='box'?boxArt(x):spoolArt(x)}<span><b>${kind==='box'?`${x.sealed} sealed box${x.sealed>1?'es':''}`:x.openG>0?`Partial · ${x.openG} g`:'Empty'}</b><small>${[x.refill?'refill':'',x.confirm?'check':''].filter(Boolean).join(' · ')}</small>${kind==='part'&&x.openG>0?`<span class="bar" style="--c:${safeHex(x.hex)}"><i style="width:${Math.round(x.openG/FULL*100)}%"></i></span>`:''}</span><em>›</em></button>`).join('')}</div>
   ${matInfo(f.material)?`<p class="bestfor"><b>Best for</b> ${esc(matInfo(f.material).best)} <button class="lnk" data-mi="${esc(f.material)}">More</button></p>`:''}<div class="addrow"><button class="btn" data-a="box">+ Sealed box</button><button class="btn" data-a="part">+ Partial spool</button></div>
+  <label class="lowtog"><input type="checkbox" data-nolow${noLow.includes(k)?' checked':''}><span><b>Don’t warn when low</b><small>Skip the Low tag and alert for this color</small></span></label>
   <div class="acts"><button class="btn pri" data-a="done">Done</button></div></div>`);
+  const nl=$('#sheet [data-nolow]');nl.onchange=()=>{noLow=nl.checked?[...new Set([...noLow,k])]:noLow.filter(x=>x!==k);saveNoLow();chips();render();toast(nl.checked?`No low warnings for ${f.color}`:`Low warnings back on for ${f.color}`)};
   $('#sheet').onclick=e=>{const it=e.target.closest('[data-id]');if(it){close();manage(it.dataset.id);return}const a=e.target.closest('[data-a]')?.dataset.a;
     if(a==='done')return close();
     if(a==='box'){const before=snapshot();addBox(f);save();chips();render();groupSheet(k,true);toast(`Added a ${f.color} box`,()=>{data=JSON.parse(before);save();chips();render();close()})}
     if(a==='part'){const n=addPartial(parts0(m));save();chips();render();close();manage(n.id);toast('New partial — set how much is left')}};
 }
 function row(f){
-  const tags=[isOut(f)?'<span class="tag out">Out</span>':isLow(f)?'<span class="tag low">Low</span>':'',f.confirm?'<span class="tag chk" title="Confirm — a guess">Check</span>':''].join('');
+  const tags=[isOut(f)?'<span class="tag out">Out</span>':isLow(f)?'<span class="tag low">Low</span>':'',noLow.includes(gkey(f))?'<span class="tag mute" title="Low warnings off">🔕</span>':'',f.confirm?'<span class="tag chk" title="Confirm — a guess">Check</span>':''].join('');
   const pct=f.openG>0?Math.round(f.openG/FULL*100):0;
   const parts=[f.material,cshow(f.code)].filter(Boolean);
   const both=f.sealed>0&&f.openG>0;
@@ -864,7 +873,7 @@ async function saveFile(filename,text,type){
   try{const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return 'dl'}catch(e){toast('Not saved');return ''}
 }
 function backup(){
-  const pack=()=>JSON.stringify({app:'Filament Inventory',saved:today(),data,want,empties});
+  const pack=()=>JSON.stringify({app:'Filament Inventory',saved:today(),data,want,empties,noLow});
   open(`<div class="mq"><h2>Backup &amp; export</h2>
   <div class="blk"><div class="lbl"><span>Save to Files on your iPhone</span></div>
    <button class="btn pri wide" data-b="savejson">Save backup file</button>
@@ -878,7 +887,7 @@ function backup(){
    <div class="acts"><button class="btn" data-b="copy">Copy</button><button class="btn" data-b="restore">Restore from text</button></div></details>
   </div>
   <div class="acts"><button class="btn dng" data-b="reset">Reset to photo inventory</button><button class="btn pri" data-b="close">Done</button></div></div>`);
-  const restore=txt=>{try{const o=JSON.parse(txt),d=Array.isArray(o)?o:o.data;if(!Array.isArray(d))throw 0;const before=snapshot();data=d;if(!Array.isArray(o)&&Array.isArray(o.want)){want=o.want;saveWant()}if(!Array.isArray(o)&&o.empties>=0){empties=+o.empties;saveE()}close();commit('Restored backup',before)}catch(e){toast('That backup could not be read')}};
+  const restore=txt=>{try{const o=JSON.parse(txt),d=Array.isArray(o)?o:o.data;if(!Array.isArray(d))throw 0;const before=snapshot();data=d;if(!Array.isArray(o)&&Array.isArray(o.want)){want=o.want;saveWant()}if(!Array.isArray(o)&&o.empties>=0){empties=+o.empties;saveE()}if(!Array.isArray(o)&&Array.isArray(o.noLow)){noLow=o.noLow;saveNoLow()}close();commit('Restored backup',before)}catch(e){toast('That backup could not be read')}};
   $('#bkFile').onchange=e=>{const file=e.target.files[0];if(file)file.text().then(restore)};
   $('#sheet').onclick=async e=>{
     const b=e.target.closest('[data-b]')?.dataset.b;if(!b)return;
