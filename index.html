@@ -483,7 +483,9 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const grams=f=>f.sealed*FULL+(f.openG||0);
 const isOut=f=>grams(f)<=0;
-const isLow=f=>!isOut(f)&&f.sealed===0&&(f.openG||0)<=f.lowAt;
+// Low is judged per color: all boxes + partials of that color together
+const colorG=f=>{const k=gkey(f);return data.reduce((t,x)=>gkey(x)===k?t+grams(x):t,0)};
+const isLow=f=>{if(isOut(f))return false;const t=colorG(f);return t>0&&t<=f.lowAt};
 const fmtKg=g=>(g/1000).toFixed(g%1000?1:0);
 
 function chips(){
@@ -515,7 +517,7 @@ function base(f){
 function status(f,k){
   if(k==='Partials')return f.openG>0;
   if(k==='Sealed only')return f.sealed>0;
-  if(k==='Low / out')return isLow(f)||isOut(f);
+  if(k==='Low / out')return isLow(f)||(isOut(f)&&colorG(f)<=0);
   return true;
 }
 function match(f){return base(f)&&status(f,filter)}
@@ -556,7 +558,8 @@ function spoolArt(f){
 function stats(){
   const spools=data.reduce((a,f)=>a+f.sealed+(f.openG>0?1:0),0);
   const g=data.reduce((a,f)=>a+grams(f),0);
-  const low=data.filter(isLow),out=data.filter(isOut);
+  const uniq=a=>{const seen=new Set();return a.filter(f=>{const k=gkey(f);return seen.has(k)?false:(seen.add(k),true)})};
+  const low=uniq(data.filter(isLow)),out=uniq(data.filter(f=>isOut(f)&&colorG(f)<=0));
   $('#sSpools').textContent=spools;$('#sKg').textContent=fmtKg(g);
   $('#sColors').textContent=data.filter(f=>!isOut(f)).length;
   const q=$('#q').value.trim();
@@ -578,7 +581,7 @@ function stats(){
   }
   const a=$('#alert'),msg=[];
   if(out.length)msg.push('Out: '+out.map(f=>f.color).join(', '));
-  if(low.length)msg.push('Running low: '+low.map(f=>`${f.color} (${f.openG} g)`).join(', '));
+  if(low.length)msg.push('Running low: '+low.map(f=>`${f.color} (${colorG(f)} g)`).join(', '));
   a.innerHTML=`<span>${esc(msg.join(' · '))}</span><i>View ›</i>`;a.classList.toggle('on',msg.length>0);
 }
 const gkey=f=>[f.brand,f.material,f.code||f.color].join('|').toLowerCase();
