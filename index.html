@@ -335,7 +335,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:36px;margin:6px 0 0
 .crow:first-child{border-top:0}
 .crow .dot{width:26px;height:26px;border-radius:50%;border:1px solid #ffffff2a;box-shadow:inset 0 -3px 6px #0004}
 .crow .cn{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:1;margin:0}
-.crow .cc{font-variant-numeric:tabular-nums;font-size:14px;text-align:right;color:var(--ink);letter-spacing:.02em}
+.crow.nc{grid-template-columns:28px minmax(0,1fr) 96px 28px}.crow .cc{font-variant-numeric:tabular-nums;font-size:14px;text-align:right;color:var(--ink);letter-spacing:.02em}
 .hvs{display:flex;gap:4px;justify-content:flex-start}
 .crow .hv{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:9px;padding:2px 8px 2px 6px;background:var(--blue);color:#04121f;font-variant-numeric:tabular-nums}
 .crow .hv svg{width:14px;height:12px}
@@ -383,9 +383,12 @@ const LIB={
 33100:['PETG HF','White','#FFFFFF'],33101:['PETG HF','Gray','#ADB1B2'],33102:['PETG HF','Black','#000000'],33103:['PETG HF','Dark Gray','#515151'],33200:['PETG HF','Red','#EB3A3A'],33300:['PETG HF','Orange','#F75403'],33400:['PETG HF','Yellow','#FFD00B'],33401:['PETG HF','Cream','#F3E0B8'],33500:['PETG HF','Green','#00AE42'],33501:['PETG HF','Lime Green','#6EE53C'],33502:['PETG HF','Forest Green','#39541A'],33600:['PETG HF','Blue','#002E96'],33601:['PETG HF','Lake Blue','#1F79E5'],33801:['PETG HF','Peanut Brown','#875718'],
 30103:['PETG Basic','Clear','#F0F0F0'],30105:['PETG Basic','Black','#000000'],30106:['PETG Basic','White','#FFFFFF'],30107:['PETG Basic','Gray','#9A9A9A'],30108:['PETG Basic','Misty Blue','#8FA7BF'],30201:['PETG Basic','Red','#C8102E'],30301:['PETG Basic','Orange','#F26B21'],30402:['PETG Basic','Yellow','#F6C800'],30403:['PETG Basic','Dark Beige','#B9A27E'],30404:['PETG Basic','Lime Green','#9BD13A'],30502:['PETG Basic','Green','#2E8B3F'],30503:['PETG Basic','Pine Green','#1F4D36'],30603:['PETG Basic','Reflex Blue','#1E2F97'],30604:['PETG Basic','Navy Blue','#1B2A4A'],30800:['PETG Basic','Dark Brown','#4E3527']
 };
+// Overture colors (hex from Overture's hex code list; PETG Black/White estimated)
+const ovc=c=>/^OV-/.test(c||'');const cshow=c=>c&&!ovc(c)?'#'+c:'';
+[['OV-PLA-Orange','PLA','Orange','#FF8E24'],['OV-PLA-ColdWhite','PLA','Cold White','#FFFFFF'],['OV-PLA-RoyalSilver','PLA','Royal Silver','#C6CDD2'],['OV-PLA-LightBlue','PLA','Light Blue','#3ABBDE'],['OV-PLA-OliveGreen','PLA','Olive Green','#97A014'],['OV-PLA-Black','PLA','Black','#1A1A1A'],['OV-PLA-LightGrey','PLA','Light Grey','#C7D4D6'],['OV-PLA-Chocolate','PLA','Chocolate','#57361C'],['OV-PLA-GlowinDarkGreen','PLA','Glow in Dark Green','#EBF1E0'],['OV-PLA-LightGreen','PLA','Light Green','#8FFFA2'],['OV-PLA-Yellow','PLA','Yellow','#E6B535'],['OV-PLA-FreshRed','PLA','Fresh Red','#E31A1F'],['OV-PLA-White','PLA','White','#FFFEFA'],['OV-PLA-SpaceGrey','PLA','Space Grey','#63646B'],['OV-PLA-CementGray','PLA','Cement Gray','#697272'],['OV-PLA-SakuraPink','PLA','Sakura Pink','#FFD1D1'],['OV-PLA-JeansRed','PLA','Jeans Red','#FF706B'],['OV-PLA-LightYellow','PLA','Light Yellow','#EFFF8A'],['OV-PLA-Red','PLA','Red','#E9301E'],['OV-PLA-Green','PLA','Green','#00C26B'],['OV-PLA-Wine','PLA','Wine','#BE133B'],['OV-PLA-RoyalGold','PLA','Royal Gold','#FFCB47'],['OV-PLA-MorningBlue','PLA','Morning Blue','#8FEEFF'],['OV-PLA-Pink','PLA','Pink','#F09BB5'],['OV-PLA-JeansBlue','PLA','Jeans Blue','#43729B'],['OV-PLA-HighlightYellow','PLA','Highlight Yellow','#E4FF33'],['OV-PLA-GrayBlue','PLA','Gray Blue','#81BAC1'],['OV-PLA-SparkleBlack','PLA','Sparkle Black','#202020'],['OV-PLA-RoyalCopper','PLA','Royal Copper','#A47456'],['OV-PLA-LemonYellow','PLA','Lemon Yellow','#FFED29'],['OV-PLA-Brown','PLA','Brown','#D7A86A'],['OV-PLA-MetallicGray','PLA','Metallic Gray','#8B98AC'],['OV-PLA-SparklePurple','PLA','Sparkle Purple','#7701B2'],['OV-PLA-Purple','PLA','Purple','#6F4AB2'],['OV-PLA-Blue','PLA','Blue','#033877'],['OV-MAT-ReposeGray','PLA Matte','Repose Gray','#B1A498'],['OV-MAT-CarbonFiberBlack','PLA Matte','Carbon Fiber Black','#1A1A1A'],['OV-MAT-JeansRed','PLA Matte','Jeans Red','#F76E6E'],['OV-MAT-BrickRed','PLA Matte','Brick Red','#D22D2F'],['OV-MAT-Red','PLA Matte','Red','#EB3B41'],['OV-MAT-White','PLA Matte','White','#E6DEDE'],['OV-MAT-LightGrey','PLA Matte','Light Grey','#BAC4C4'],['OV-MAT-Black','PLA Matte','Black','#1D1E1E'],['OV-MAT-LightBrown','PLA Matte','Light Brown','#EDD5A6'],['OV-MAT-LightPink','PLA Matte','Light Pink','#F7E6DE'],['OV-MAT-Chocolate','PLA Matte','Chocolate','#503529'],['OV-MAT-Pink','PLA Matte','Pink','#FFE0E1'],['OV-MAT-Wood','PLA Matte','Wood','#CAAC78'],['OV-MAT-Blue','PLA Matte','Blue','#005DA4'],['OV-MAT-LightBlue','PLA Matte','Light Blue','#99FFFA'],['OV-MAT-BabyPink','PLA Matte','Baby Pink','#FFE0E0'],['OV-MAT-Orange','PLA Matte','Orange','#F3C102'],['OV-MAT-DarkOrange','PLA Matte','Dark Orange','#DC4116'],['OV-MAT-LightOrange','PLA Matte','Light Orange','#F2B87B'],['OV-MAT-LightGreen','PLA Matte','Light Green','#AFDEB9'],['OV-MAT-Skin','PLA Matte','Skin','#F0DDC2'],['OV-MAT-Yellow','PLA Matte','Yellow','#EFDC4C'],['OV-MAT-LightTeal','PLA Matte','Light Teal','#C7FFE3'],['OV-MAT-PaleGreen','PLA Matte','Pale Green','#BECBA8'],['OV-MAT-GrassGreen','PLA Matte','Grass Green','#CEFF5C'],['OV-MAT-ArmyGreen','PLA Matte','Army Green','#6E8451'],['OV-MAT-Green','PLA Matte','Green','#519F62'],['OV-MAT-ButterYellow','PLA Matte','Butter Yellow','#FCFAA6'],['OV-MAT-Turquoise','PLA Matte','Turquoise','#60F0E7'],['OV-MAT-BambooGreen','PLA Matte','Bamboo Green','#A1D66B'],['OV-MAT-JeansBlue','PLA Matte','Jeans Blue','#6787AD'],['OV-MAT-Purple','PLA Matte','Purple','#8C69B5'],['OV-MAT-Lavender','PLA Matte','Lavender','#7E5777'],['OV-MAT-NavyBlue','PLA Matte','Navy Blue','#072E4E'],['OV-MAT-Lilac','PLA Matte','Lilac','#ECD1FF'],['OV-MAT-SlateGray','PLA Matte','Slate Gray','#4F6B86'],['OV-MAT-GrayGreen','PLA Matte','Gray Green','#666F60'],['OV-MAT-OrangeRed','PLA Matte','Orange-Red','#FCAB59','#F02800'],['OV-MAT-BlueRed','PLA Matte','Blue-Red','#0074BD','#F00024'],['OV-MAT-LightBlueYellow','PLA Matte','Light Blue-Yellow','#B8FFFF','#FFF49E'],['OV-MAT-BlackWhite','PLA Matte','Black-White','#000000','#FFFFFF'],['OV-SLK-Red','PLA Silk','Red','#DA445A'],['OV-SLK-FreshRed','PLA Silk','Fresh Red','#CC0201'],['OV-SLK-Silver','PLA Silk','Silver','#818FA0'],['OV-SLK-White','PLA Silk','White','#DDD4CA'],['OV-SLK-Gray','PLA Silk','Gray','#394658'],['OV-SLK-RoseRed','PLA Silk','Rose Red','#9B0350'],['OV-SLK-Pink','PLA Silk','Pink','#DF877C'],['OV-SLK-SilverPink','PLA Silk','Silver Pink','#A8726B'],['OV-SLK-Copper','PLA Silk','Copper','#CE5D4C'],['OV-SLK-NeonGreen','PLA Silk','Neon Green','#91C800'],['OV-SLK-Green','PLA Silk','Green','#018E63'],['OV-SLK-Purple','PLA Silk','Purple','#7769BC'],['OV-SLK-Blue','PLA Silk','Blue','#0353BA'],['OV-SLK-Yellow','PLA Silk','Yellow','#ECC403'],['OV-SLK-Orange','PLA Silk','Orange','#F44703'],['OV-SLK-Gold','PLA Silk','Gold','#F9E352'],['OV-SLK-GoldSilver','PLA Silk','Gold-Silver','#FFCB1F','#B2C2C7'],['OV-SLK-GreenSilver','PLA Silk','Green-Silver','#00C28E','#606B6C'],['OV-SLK-BlueSilver','PLA Silk','Blue-Silver','#009DE0','#D1DBEA'],['OV-PETG-Black','PETG','Black','#111111'],['OV-PETG-White','PETG','White','#F2F2EE'],['OV-PETG-SpaceGrey','PETG','Space Grey','#76797D'],['OV-PETG-Gold','PETG','Gold','#CE8D00'],['OV-PETG-Magenta','PETG','Magenta','#C80181'],['OV-PETG-Brown','PETG','Brown','#A47C48'],['OV-PETG-Yellow','PETG','Yellow','#FFC946'],['OV-PETG-SparkleBlue','PETG','Sparkle Blue','#253F56'],['OV-PRO-Purple','PLA Professional','Purple','#7659B5'],['OV-PRO-DarkBlue','PLA Professional','Dark Blue','#003B80'],['OV-PRO-HighlightYellow','PLA Professional','Highlight Yellow','#EBFF57'],['OV-PRO-SilverMetal','PLA Professional','Silver Metal','#C9D0D4'],['OV-PRO-Green','PLA Professional','Green','#0CCF81'],['OV-PRO-GrayBlue','PLA Professional','Gray Blue','#8FBBC1'],['OV-PRO-Brown','PLA Professional','Brown','#AB713E'],['OV-PRO-Chocolate','PLA Professional','Chocolate','#50311E'],['OV-PRO-Red','PLA Professional','Red','#FF0505'],['OV-PRO-Wine','PLA Professional','Wine','#800020'],['OV-PRO-SakuraPink','PLA Professional','Sakura Pink','#FEC2C2'],['OV-PRO-FreshRed','PLA Professional','Fresh Red','#F00000'],['OV-PRO-Pink','PLA Professional','Pink','#F092B3'],['OV-PRO-JeansRed','PLA Professional','Jeans Red','#CE4F4E'],['OV-PRO-Orange','PLA Professional','Orange','#FF852E'],['OV-PRO-MoonlightSilver','PLA Professional','Moonlight Silver','#D5DCDD'],['OV-RCK-FossilRock','Rock PLA','Fossil Rock','#C2C0BA'],['OV-RCK-RockWhite','Rock PLA','Rock White','#FFFFFF'],['OV-RCK-SedimentaryRock','Rock PLA','Sedimentary Rock','#C4B199'],['OV-RCK-TurquoiseGreen','Rock PLA','Turquoise Green','#86DACD']].forEach(([k,m,n,h,h2])=>{LIB[k]=h2?[m,n,h,h2]:[m,n,h]});
 const MATS=['PLA Basic','PLA Basic Gradient','PLA Matte','PLA Silk+','PLA Silk Multi','PLA Galaxy','PLA Glow','PLA Silk','PLA-CF','PETG','PETG HF','PETG Matte','PLA','PLA 2','ABS','ASA','TPU','PC','PA','Support','Other'];
 const LOCS=['Shelf','Spool rack','AMS','Dry box','Printer'];
-const mk=(code,sealed,extra={})=>{const l=LIB[code]||['PLA Basic','?','#888'];return Object.assign({id:'f'+code+Math.random().toString(36).slice(2,6),brand:'Bambu Lab',material:l[0],color:l[1],hex:l[2],hex2:l[3],code:String(code),sealed,openG:null,loc:'Shelf',refill:false,temp:'190–230 °C',dry:'55 °C, 8 h',lowAt:250,notes:'',confirm:false,updated:Date.now()},extra)};
+const mk=(code,sealed,extra={})=>{const l=LIB[code]||['PLA Basic','?','#888'];return Object.assign({id:'f'+code+Math.random().toString(36).slice(2,6),brand:ovc(code)?'Overture':'Bambu Lab',material:l[0],color:l[1],hex:l[2],hex2:l[3],code:String(code),sealed,openG:null,loc:'Shelf',refill:false,temp:ovc(code)?(/PETG/.test(l[0])?'230–250 °C':'190–220 °C'):'190–230 °C',dry:ovc(code)&&/PETG/.test(l[0])?'65 °C, 4–6 h':'55 °C, 8 h',lowAt:250,notes:'',confirm:false,updated:Date.now()},extra)};
 const SEED=()=>[
 mk(10501,1),mk(10204,1),mk(10100,1),mk(10101,2),mk(10801,1),mk(10300,1),mk(11602,1),mk(10602,1),
 mk(10402,1),mk(10102,1),mk(10103,1),mk(10200,1,{notes:'Red box appeared in two photos — counted once.',confirm:true}),
@@ -459,6 +462,7 @@ for(const s of SHIPMENTS){
 try{localStorage.setItem(KEY+'.shipments',JSON.stringify(applied))}catch(e){}
 // one-time: rolls on reusable spools live on the spool rack
 try{if(!localStorage.getItem(KEY+'.codeFix1')){data.forEach(f=>{if(f.code==='10600'){f.code='10601'}});localStorage.setItem(KEY+'.codeFix1','1')}}catch(e){}
+data.forEach(f=>{if(!f.code&&/overture/i.test(f.brand||'')){const k=Object.keys(LIB).find(c=>ovc(c)&&LIB[c][0].toLowerCase()===(f.material||'').toLowerCase()&&LIB[c][1].toLowerCase()===(f.color||'').toLowerCase());if(k)f.code=k}});
 data.forEach(f=>{if(f.code==='13504'&&f.hex&&f.hex.toLowerCase()==='#424379')f.hex='#2F3C7E'});
 try{if(!localStorage.getItem(KEY+'.rackMig')){data.forEach(f=>{if(/reusable spool/.test(f.notes)&&f.loc==='Shelf')f.loc='Spool rack'});localStorage.setItem(KEY+'.rackMig','1')}}catch(e){}
 const locsAll=()=>[...new Set([...LOCS,...data.map(f=>f.loc).filter(Boolean)])];
@@ -585,7 +589,7 @@ function groupTile(k,m){
   const sum=[sealed?`${sealed} sealed`:'',parts.length?`${parts.length} partial${parts.length>1?'s':''}`:''].filter(Boolean).join(' · ');
   return `<button class="tile grp" data-g="${esc(k)}" style="--c:${safeHex(f.hex)}">
   ${tags?`<span class="tags">${tags}</span>`:''}<span class="cnt">${sealed+parts.length}</span>
-  ${art}<span class="nm">${esc(f.color)}</span><span class="meta">${esc([f.material,f.code?'#'+f.code:''].filter(Boolean).join(' · '))}</span><span class="meta">${esc(sum)}</span>
+  ${art}<span class="nm">${esc(f.color)}</span><span class="meta">${esc([f.material,cshow(f.code)].filter(Boolean).join(' · '))}</span><span class="meta">${esc(sum)}</span>
   ${parts.map(x=>`<span class="bar"><i style="width:${Math.round(x.openG/FULL*100)}%"></i></span>`).join('')}
   <span class="meta">${fmtKg(m.reduce((a,x)=>a+grams(x),0))} kg total</span></button>`;
 }
@@ -616,7 +620,7 @@ function groupSheet(k,always){
   const m=data.filter(f=>gkey(f)===k);if(!m.length)return close();
   if(m.length===1&&!always){close();return manage(m[0].id)}
   const f=m[0];
-  open(`<div class="mq"><h2>${spoolArt({...f,sealed:1,loc:''})}<span>${esc(f.color)}<small>${esc([f.brand,f.material,f.code?'#'+f.code:''].filter(Boolean).join(' · '))} · ${fmtKg(m.reduce((a,x)=>a+grams(x),0))} kg total</small></span></h2>
+  open(`<div class="mq"><h2>${spoolArt({...f,sealed:1,loc:''})}<span>${esc(f.color)}<small>${esc([f.brand,f.material,cshow(f.code)].filter(Boolean).join(' · '))} · ${fmtKg(m.reduce((a,x)=>a+grams(x),0))} kg total</small></span></h2>
   <div class="glist">${m.flatMap(x=>{const r=[];if(x.sealed>0)r.push({x,kind:'box'});if(x.openG>0)r.push({x,kind:'part'});if(!r.length)r.push({x,kind:'part'});return r}).sort((a,b)=>(a.kind==='box'?0:1)-(b.kind==='box'?0:1)).map(({x,kind})=>`<button class="gitem" data-id="${esc(x.id)}">${kind==='box'?boxArt(x):spoolArt(x)}<span><b>${kind==='box'?`${x.sealed} sealed box${x.sealed>1?'es':''}`:x.openG>0?`Partial · ${x.openG} g`:'Empty'}</b><small>${[x.refill?'refill':'',x.confirm?'check':''].filter(Boolean).join(' · ')}</small>${kind==='part'&&x.openG>0?`<span class="bar" style="--c:${safeHex(x.hex)}"><i style="width:${Math.round(x.openG/FULL*100)}%"></i></span>`:''}</span><em>›</em></button>`).join('')}</div>
   ${matInfo(f.material)?`<p class="bestfor"><b>Best for</b> ${esc(matInfo(f.material).best)} <button class="lnk" data-mi="${esc(f.material)}">More</button></p>`:''}<div class="addrow"><button class="btn" data-a="box">+ Sealed box</button><button class="btn" data-a="part">+ Partial spool</button></div>
   <div class="acts"><button class="btn pri" data-a="done">Done</button></div></div>`);
@@ -628,7 +632,7 @@ function groupSheet(k,always){
 function row(f){
   const tags=[isOut(f)?'<span class="tag out">Out</span>':isLow(f)?'<span class="tag low">Low</span>':'',f.confirm?'<span class="tag chk" title="Confirm — a guess">Check</span>':''].join('');
   const pct=f.openG>0?Math.round(f.openG/FULL*100):0;
-  const parts=[f.material,f.code?'#'+f.code:''].filter(Boolean);
+  const parts=[f.material,cshow(f.code)].filter(Boolean);
   const both=f.sealed>0&&f.openG>0;
   const sub=both?`${f.sealed} sealed · 1 partial`:f.openG>0?(f.refill?'partial · refill':'partial'):`${f.sealed} sealed`;
   return `<button class="tile item${isOut(f)?' isout':''}" data-id="${esc(f.id)}" style="--c:${safeHex(f.hex)}">
@@ -641,7 +645,7 @@ const saveE=()=>{try{localStorage.setItem(KEY+'.empty',String(empties))}catch(e)
 let want=[];try{want=JSON.parse(localStorage.getItem(KEY+'.want'))||[]}catch(e){}
 const saveWant=()=>{try{localStorage.setItem(KEY+'.want',JSON.stringify(want))}catch(e){}};
 const libItem=code=>{const l=LIB[code];return l&&{code,material:l[0],color:l[1],hex:l[2],hex2:l[3]}};
-function missingLib(){const have=new Set(data.filter(f=>!isOut(f)).map(f=>f.code));return Object.keys(LIB).filter(c=>/^PLA (Basic|Basic Gradient|Matte|Galaxy|Glow|Silk\+|Silk Multi)$/.test(LIB[c][0])&&!have.has(c)).map(libItem)}
+function missingLib(){const have=new Set(data.filter(f=>!isOut(f)).map(f=>f.code));return Object.keys(LIB).filter(c=>!ovc(c)&&/^PLA (Basic|Basic Gradient|Matte|Galaxy|Glow|Silk\+|Silk Multi)$/.test(LIB[c][0])&&!have.has(c)).map(libItem)}
 function renderMissing(){
   const q=$('#q').value.trim().toLowerCase(),hit=x=>!q||`${x.color} ${x.code} ${x.material}`.toLowerCase().includes(q);
   const miss=missingLib().filter(hit),out=data.filter(f=>isOut(f)&&hit(f));
@@ -659,7 +663,7 @@ function renderMissing(){
 }
 function missSheet(code){
   const x=libItem(code);if(!x)return;
-  const draw=()=>{open(`<h2>${spoolArt({hex:x.hex,hex2:x.hex2,sealed:1})}<span>${esc(x.color)}<small>Bambu ${esc(x.material)} · #${x.code}<br>You don’t have this one</small></span></h2>
+  const draw=()=>{open(`<h2>${spoolArt({hex:x.hex,hex2:x.hex2,sealed:1})}<span>${esc(x.color)}<small>${ovc(x.code)?'Overture':'Bambu'} ${esc(x.material)}${ovc(x.code)?'':' · #'+x.code}<br>You don’t have this one</small></span></h2>
    <button class="btn pri wide" data-a="buy">+ I have one now (1 sealed spool)</button>
    <button class="btn wide" data-a="want">${want.includes(code)?'Remove from wishlist':'★ Add to wishlist'}</button>
    <div class="acts"><button class="btn" data-a="x">Close</button></div>`);
@@ -696,7 +700,7 @@ function commit(msg,before){save();render();chips();if(msg)toast(msg,()=>{data=J
 function edit(id){
   const isNew=!id;
   const f=isNew?mk(10100,1,{color:'',hex:'#2F9BFF',code:''}):data.find(x=>x.id===id);
-  open(`<div class="mq ed"><h2><span id="eSw">${spool(f)}</span><span>${isNew?'Add filament':esc(f.color)}<small>${isNew?'Type a color name or code':esc([f.material,f.code?'#'+f.code:'',fmtKg(grams(f))+' kg'].filter(Boolean).join(' · '))}</small></span><span class="etop"><button class="btn" data-q="cancel">Cancel</button><button class="btn pri" data-q="save">Save</button></span></h2>
+  open(`<div class="mq ed"><h2><span id="eSw">${spool(f)}</span><span>${isNew?'Add filament':esc(f.color)}<small>${isNew?'Type a color name or code':esc([f.material,cshow(f.code),fmtKg(grams(f))+' kg'].filter(Boolean).join(' · '))}</small></span><span class="etop"><button class="btn" data-q="cancel">Cancel</button><button class="btn pri" data-q="save">Save</button></span></h2>
   <form class="f f6" id="ef">
    <label class="c3">Code<input name="code" inputmode="numeric" value="${esc(f.code)}" placeholder="auto-fills"></label>
    <label class="c3">Brand<input name="brand" value="${esc(f.brand)}"></label>
@@ -718,7 +722,7 @@ function edit(id){
   form.addEventListener('submit',e=>{e.preventDefault();document.activeElement?.blur();$('#sheet').querySelector('[data-q="save"]').click()});
   form.insertAdjacentHTML('beforeend','<button type="submit" hidden></button>');
   form.code.addEventListener('input',()=>{const l=LIB[form.code.value.trim()];if(l){form.material.value=l[0];form.color.value=l[1];form.hex.value=l[2];$('#eSw').innerHTML=spool({...f,hex:l[2]})}});
-  const fillLib=code=>{const l=LIB[code];if(!l)return;form.code.value=code;form.material.value=l[0];form.color.value=l[1];form.hex.value=l[2];$('#eSw').innerHTML=spool({...f,hex:l[2]});$('#nameSug').innerHTML=''};
+  const fillLib=code=>{const l=LIB[code];if(!l)return;form.code.value=code;if(ovc(code))form.brand.value='Overture';form.material.value=l[0];form.color.value=l[1];form.hex.value=l[2];$('#eSw').innerHTML=spool({...f,hex:l[2]});$('#nameSug').innerHTML=''};
   const sugg=()=>{const q=form.color.value.trim().toLowerCase();const box=$('#nameSug');
     if(q.length<2){box.innerHTML='';return}
     const hits=Object.entries(LIB).filter(([c,l])=>l[1].toLowerCase().includes(q)).sort((a,b)=>(b[1][1].toLowerCase().startsWith(q))-(a[1][1].toLowerCase().startsWith(q))).slice(0,6);
@@ -766,7 +770,7 @@ function manage(id){
   <div class="acts"><button class="btn" data-a="details">Details</button><span id="mOk"></span><button class="btn pri" data-a="done">Done</button></div>
   </div>`);
   const draw=()=>{
-    $('#mH').innerHTML=`${spool(f)}<span>${esc(f.color)}<small>${esc([f.brand,f.material,f.code?'#'+f.code:'',fmtKg(grams(f))+' kg'].filter(Boolean).join(' · '))}</small></span>`;
+    $('#mH').innerHTML=`${spool(f)}<span>${esc(f.color)}<small>${esc([f.brand,f.material,cshow(f.code),fmtKg(grams(f))+' kg'].filter(Boolean).join(' · '))}</small></span>`;
     $('#mS').textContent=f.sealed;
     $('#mR').value=f.openG||0;
     $('#mG').textContent=f.openG>0?`${f.openG} g left`:'none open';
@@ -801,17 +805,17 @@ function manage(id){
 // ---- Restock picker: tap a color to add a sealed spool ----
 function addFlow(){
   const before=snapshot();let added=0;
-  const lib=Object.entries(LIB).map(([code,[m,n,h]])=>({code,material:m,color:n,hex:h}));
+  const lib=Object.entries(LIB).map(([code,[m,n,h,h2]])=>({code,material:m,color:n,hex:h,hex2:h2,brand:ovc(code)?'Overture':'Bambu'}));
   open(`<h2>Add filament<small style="margin-left:auto;text-align:right" id="aN"></small></h2>
-  <input class="search" id="pq" type="search" enterkeyhint="done" placeholder="Search Bambu color or code…" autocomplete="off">
+  <input class="search" id="pq" type="search" enterkeyhint="done" placeholder="Search color, code, Bambu or Overture…" autocomplete="off">
   <p class="hint">Tap a color to add one sealed 1 kg spool. Tap again for more.</p>
   <div class="lib" id="lib"></div>
   <div class="acts"><button class="btn" data-a="custom">Other brand / custom</button><button class="btn pri" data-a="done">Done</button></div>`);
   const have=code=>data.filter(f=>f.code===code&&!f.refill).reduce((a,f)=>a+f.sealed+(f.openG>0?1:0),0);
   const draw=()=>{
     const q=$('#pq').value.trim().toLowerCase();
-    $('#lib').innerHTML=lib.filter(x=>!q||`${x.color} ${x.code} ${x.material}`.toLowerCase().includes(q)).map(x=>{const n=have(x.code);
-      return `<button data-c="${x.code}">${n?`<span class="have">${n}</span>`:''}${spoolArt({hex:x.hex,hex2:x.hex2,sealed:1})}<b>${esc(x.color)}</b><small>${esc(x.material.replace('PLA ',''))} · ${x.code}</small></button>`}).join('');
+    $('#lib').innerHTML=lib.filter(x=>{const t=`${x.color} ${ovc(x.code)?'':x.code} ${x.material} ${x.brand}`.toLowerCase();return q.split(/\s+/).every(w=>t.includes(w))}).map(x=>{const n=have(x.code);
+      return `<button data-c="${x.code}">${n?`<span class="have">${n}</span>`:''}${spoolArt({hex:x.hex,hex2:x.hex2,sealed:1})}<b>${esc(x.color)}</b><small>${ovc(x.code)?`Overture ${esc(x.material)}`:`${esc(x.material.replace('PLA ',''))} · ${x.code}`}</small></button>`}).join('');
     $('#aN').textContent=added?`+${added} added`:'';
   };
   draw();
@@ -894,11 +898,12 @@ $('#alert').onclick=()=>{if(!$('#colorsView').hidden)showTab('spools');filter='L
 let cMat='',cSeg='all',cSort='code';
 function renderColors(){
   const q=$('#cq').value.trim().toLowerCase();
-  const mats=[...new Set(Object.values(LIB).map(l=>l[0]))];
+  const lab=(c,m)=>ovc(c)?'Overture '+m:m;const mats=[...new Set(Object.entries(LIB).map(([c,l])=>lab(c,l[0])))];
   const owned=code=>data.filter(f=>f.code===code&&!isOut(f)).reduce((a,f)=>a+f.sealed+(f.openG>0?1:0),0);
   const boxes=code=>data.filter(f=>f.code===code).reduce((a,f)=>a+f.sealed,0),partials=code=>data.filter(f=>f.code===code&&f.openG>0).length;
-  const all=Object.entries(LIB).map(([code,[m,n,h,h2]])=>({code,m,n,h,h2}));
-  const base=all.filter(x=>(!cMat||(cMat.startsWith('fam:')?fam(x.m)===cMat.slice(4):x.m===cMat))&&(!q||`${x.n} ${x.code} ${x.m}`.toLowerCase().includes(q)));
+  const ord={};Object.keys(LIB).forEach((c,i)=>ord[c]=i);
+  const all=Object.entries(LIB).map(([code,[m,n,h,h2]])=>({code,m:lab(code,m),n,h,h2}));
+  const base=all.filter(x=>(!cMat||(cMat.startsWith('fam:')?fam(x.m)===cMat.slice(4):x.m===cMat))&&q.split(/\s+/).every(w=>`${x.n} ${ovc(x.code)?'':x.code} ${x.m}`.toLowerCase().includes(w)));
   const segF={all:()=>true,have:x=>owned(x.code)>0,need:x=>!owned(x.code),want:x=>want.includes(x.code)};
   const seg=[['all','All'],['have','On Hand'],['need','Don’t have'],['want','★ Wishlist']];
   $('#cseg').innerHTML=`<div class="seg" role="tablist" style="grid-template-columns:repeat(4,minmax(0,1fr))">${seg.map(([k,l])=>`<button role="tab" aria-selected="${k===cSeg}" data-cs="${k}"><b>${l}</b><span>${base.filter(segF[k]).length}</span></button>`).join('')}</div>`;
@@ -906,11 +911,11 @@ function renderColors(){
   const mopts=[['','Any'],...fams.flatMap(F=>{const ms=mats.filter(m=>fam(m)===F).sort();return ms.length>1?[['fam:'+F,'All '+F],...ms.map(m=>[m,m])]:ms.map(m=>[m,m])})];
   $('#cpk').innerHTML=`<label class="pick${cMat?' on':''}"><span>Material</span><b>${esc(cMat?(mopts.find(o=>o[0]===cMat)||mopts[0])[1]:'Material')}</b><select id="cMatSel" aria-label="Material">${mopts.map(([v,t])=>`<option value="${esc(v)}"${v===cMat?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`+
     `<label class="pick ico${cSort!=='code'?' on':''}" title="Sort"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg><select id="cSortSel" aria-label="Sort by">${[['code','Number'],['name','Name'],['color','Color']].map(([v,t])=>`<option value="${v}"${v===cSort?' selected':''}>${t}</option>`).join('')}</select></label>`;
-  const items=base.filter(segF[cSeg]).sort(cSort==='name'?(a,b)=>a.n.localeCompare(b.n):cSort==='color'?(a,b)=>hue(a.h)-hue(b.h):(a,b)=>a.code.localeCompare(b.code));
+  const items=base.filter(segF[cSeg]).sort(cSort==='name'?(a,b)=>a.n.localeCompare(b.n):cSort==='color'?(a,b)=>hue(a.h)-hue(b.h):(a,b)=>ovc(a.code)&&ovc(b.code)?a.n.localeCompare(b.n):ord[a.code]-ord[b.code]);
   const g={};items.forEach(x=>(g[x.m]??=[]).push(x));
   $('#cl').innerHTML=Object.entries(g).map(([m,v])=>{const have=v.filter(x=>owned(x.code)).length;
     return `<div class="cgrp"><h3>${esc(m)}${infoBtn(m)}</h3><span>${cSeg!=='all'||!have||have===v.length?`${v.length} color${v.length>1?'s':''}`:`you have ${have} of ${v.length}`}</span></div><div class="crows">${v.map(x=>{const n=owned(x.code);
-      return `<button class="crow" data-cc="${x.code}"><span class="dot" style="background:${x.h2?`linear-gradient(135deg,${x.h},${x.h2})`:x.h}"></span><span class="cn">${esc(x.n)}</span><span class="cc">${x.code}</span><span class="hvs">${(()=>{const bx=boxes(x.code),pt=partials(x.code);return (bx?`<span class="hv" title="Sealed boxes"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 4l3-3h11l-3 3zM12 4l3-3v7l-3 3zM1 4h11v7H1z" fill="currentColor"/></svg>${bx}</span>`:'')+(pt?`<span class="hv pt" title="Partial spools"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>${pt}</span>`:'')||'<span class="hv no">—</span>'})()}</span><span class="st${want.includes(x.code)?' on':''}" aria-label="Wishlist">★</span></button>`}).join('')}</div>`}).join('')||'<p class="empty">No color matches.</p>';
+      return `<button class="crow${ovc(x.code)?' nc':''}" data-cc="${x.code}"><span class="dot" style="background:${x.h2?`linear-gradient(135deg,${x.h},${x.h2})`:x.h}"></span><span class="cn">${esc(x.n)}</span>${ovc(x.code)?'':`<span class="cc">${x.code}</span>`}<span class="hvs">${(()=>{const bx=boxes(x.code),pt=partials(x.code);return (bx?`<span class="hv" title="Sealed boxes"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 4l3-3h11l-3 3zM12 4l3-3v7l-3 3zM1 4h11v7H1z" fill="currentColor"/></svg>${bx}</span>`:'')+(pt?`<span class="hv pt" title="Partial spools"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>${pt}</span>`:'')||'<span class="hv no">—</span>'})()}</span><span class="st${want.includes(x.code)?' on':''}" aria-label="Wishlist">★</span></button>`}).join('')}</div>`}).join('')||'<p class="empty">No color matches.</p>';
 }
 $('#cq').addEventListener('input',renderColors);
 $('#cseg').addEventListener('click',e=>{const c=e.target.closest('[data-cs]');if(c){cSeg=c.dataset.cs;renderColors()}});
