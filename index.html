@@ -40,6 +40,28 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .minfo dt{color:var(--mute);font-size:13px;padding-top:1px}.minfo dd{margin:0}
 .bestfor{font-size:13px;color:var(--mute);margin:8px 2px 4px;line-height:1.4}.bestfor b{color:var(--ink);font-weight:600;margin-right:4px}
 .bestfor .lnk{background:none;border:0;color:#2F9BFF;font:inherit;padding:0 2px;cursor:pointer}
+
+.rq h2 small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:3px}
+.rlist{display:flex;flex-direction:column;gap:6px}
+.rmh{font-size:13px;font-weight:700;color:var(--mute);margin:8px 2px 0;text-transform:uppercase;letter-spacing:.04em}
+.rrow{display:grid;grid-template-columns:22px 1fr 44px;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 10px}
+.rrow.ok{border-color:#2F9BFF66}.rrow.off{border-color:#E3A04F99}
+.rrow .dot{width:22px;height:22px;border-radius:50%;border:1px solid #ffffff30}
+.rn{min-width:0}.rn b{display:block;font-size:15px}.rn small{display:block;font-size:12.5px;color:var(--mute)}
+.rrow.off .rn small{color:var(--amber)}.rrow.ok .rn small{color:var(--blue)}
+.rsteps{display:flex;align-items:center;gap:5px;margin-top:6px;flex-wrap:nowrap}
+.rl{font-size:11.5px;color:var(--mute)}.rl+.rst+.rl{margin-left:4px}
+.rst{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.rst button{width:27px;height:30px;border:0;background:var(--panel);color:var(--ink);font-size:18px;padding:0}
+.rst i{font-style:normal;min-width:20px;text-align:center;font-size:15px;font-weight:600}
+.rst.dim i{color:var(--mute);font-weight:400}
+.rok{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--blue);font-size:20px;padding:0}
+.rrow.ok .rok,.rrow.off .rok{color:var(--mute);font-size:18px}
+.rfoot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--panel);padding:8px 0 4px;margin-bottom:0}
+.rfoot .btn[disabled]{opacity:.45}
+.rcancel{display:block;margin:6px auto 0;background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline}
+.rchk{display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0 4px}
+.btn.wide{width:100%}
 </style>
 </head>
 <body>
@@ -321,7 +343,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:36px;margin:6px 0 0
 .crow .hv.pt svg{width:11px;height:11px}
 .crow .hv.no{background:none;color:var(--mute);font-weight:400}
 .crow .st{font-size:19px;color:#3a3f48;text-align:center}.crow .st.on{color:var(--amber)}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(4,1fr);background:#0b0d11f2;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:17px max(8px,env(safe-area-inset-right)) max(0px,calc(env(safe-area-inset-bottom) - 8px)) max(8px,env(safe-area-inset-left))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(5,1fr);background:#0b0d11f2;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:17px max(8px,env(safe-area-inset-right)) max(0px,calc(env(safe-area-inset-bottom) - 8px)) max(8px,env(safe-area-inset-left))}
 .tabs button{border:0;background:none;color:var(--mute);display:grid;justify-items:center;align-content:center;gap:0;font-size:10px;font-weight:600;padding:0;min-height:36px;line-height:1.2;align-content:start}
 .tabs svg{width:20px;height:20px}
 .tabs button[aria-selected=true]{color:var(--blue)}
@@ -338,6 +360,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:36px;margin:6px 0 0
 <button data-tab="spools" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>Spools</button>
 <button data-tab="colors" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg>Colors</button>
 <button data-tab="add" class="addt"><span class="pl">+</span>Add</button>
+<button data-tab="count" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/></svg>Count</button>
 <button data-tab="more" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Backup</button>
 </nav>
 
@@ -890,10 +913,82 @@ $('#cl').addEventListener('click',e=>{const r=e.target.closest('[data-cc]');if(!
   if(e.target.closest('.st')){want=want.includes(code)?want.filter(c=>c!==code):[...want,code];saveWant();render();renderColors();return}
   const hit=data.find(f=>f.code===code);if(hit)groupSheet(gkey(hit),true);else missSheet(code)});
 let tab='spools';
+
+// ---------- Count / reconcile ----------
+let rc=(()=>{try{return JSON.parse(localStorage.getItem(KEY+'.recon'))||null}catch(e){return null}})();
+let rcView='todo',rcKeep=new Set();
+const rcSave=()=>{try{rc?localStorage.setItem(KEY+'.recon',JSON.stringify(rc)):localStorage.removeItem(KEY+'.recon')}catch(e){}};
+function rcGroups(){const g={};data.forEach(f=>{(g[gkey(f)]=g[gkey(f)]||[]).push(f)});
+  return Object.entries(g).map(([k,m])=>({k,f:m.find(x=>!isOut(x))||m[0],m,b:m.reduce((a,x)=>a+(x.sealed||0),0),p:m.filter(x=>x.openG>0).length}))
+   .filter(x=>x.b+x.p>0||(rc&&rc.c[x.k]))
+   .sort((a,b)=>a.f.material.localeCompare(b.f.material)||hue(a.f.hex)-hue(b.f.hex))}
+const rcDiff=(x,c)=>c&&(c.b!==x.b||c.p!==x.p);
+const rcDesc=(x,c)=>{const t=[];if(c.b!==x.b)t.push(`boxes ${x.b} → ${c.b}`);if(c.p!==x.p)t.push(`partials ${x.p} → ${c.p}`);return t.join(', ')};
+function recon(){
+  if(!rc){rc={started:today(),c:{}};rcSave()}
+  const G=rcGroups(),done=G.filter(x=>rc.c[x.k]).length,off=G.filter(x=>rcDiff(x,rc.c[x.k])).length;
+  const show=G.filter(x=>rcView==='todo'?(!rc.c[x.k]||rcKeep.has(x.k)):rcView==='off'?rcDiff(x,rc.c[x.k]):true);
+  let lastM='';
+  const step=(x,kind,v,dim)=>`<span class="rst${dim?' dim':''}"><button data-rs="${kind}-" data-k="${esc(x.k)}" aria-label="One fewer">−</button><i>${v}</i><button data-rs="${kind}+" data-k="${esc(x.k)}" aria-label="One more">+</button></span>`;
+  const rows=show.map(x=>{const c=rc.c[x.k],v=c||x,bad=rcDiff(x,c);
+    const hd=x.f.material!==lastM?`<div class="rmh">${esc(lastM=x.f.material)}</div>`:'';
+    return hd+`<div class="rrow${c?(bad?' off':' ok'):''}"><span class="dot" style="background:${bg(x.f)}"></span>
+      <div class="rn"><b>${esc(x.f.color)}</b><small>${c?(bad?esc(rcDesc(x,c)):'Matches'):`Listed: ${x.b} box${x.b===1?'':'es'} · ${x.p} partial${x.p===1?'':'s'}`}</small>
+      <div class="rsteps"><span class="rl">Box</span>${step(x,'b',v.b,!c)}<span class="rl">Partial</span>${step(x,'p',v.p,!c)}</div></div>
+      <button class="rok" data-rok="${esc(x.k)}" aria-label="${c?'Uncount':'Matches what is listed'}">${c?'↺':'✓'}</button></div>`}).join('');
+  const segs=[['todo','To count',G.length-done],['off','Different',off],['all','All',G.length]];
+  open(`<div class="mq rq"><h2 style="display:block">Count inventory<small>Started ${esc(rc.started)} · ${done} of ${G.length} counted${off?` · <span style="color:var(--amber)">${off} different</span>`:''}</small></h2>
+  <p class="hint" style="margin:0 0 8px">Go shelf by shelf. Tap ✓ if it matches, or use − / + to enter what you actually have. Progress is saved if you stop.</p>
+  <div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:6px">${segs.map(([k,l,n])=>`<button aria-selected="${k===rcView}" data-rv="${k}"><b>${l}</b><span>${n}</span></button>`).join('')}</div>
+  <div class="rlist">${rows||`<p class="hint" style="text-align:center;padding:18px 0">${rcView==='todo'?'Everything is counted. Tap Review.':'Nothing here.'}</p>`}</div>
+  <button class="btn wide" data-ra="found" style="margin-top:8px">+ Found one that isn’t listed</button>
+  <div class="acts rfoot"><button class="btn" data-ra="close">Save &amp; close</button><button class="btn pri" data-ra="review"${done?'':' disabled'}>Review${off?` (${off})`:''}</button></div>
+  <button class="lnk rcancel" data-ra="cancel">Discard this count</button></div>`);
+  const keepScroll=$('#sheet').scrollTop;
+  $('#sheet').onclick=e=>{const t=e.target;
+    const v=t.closest('[data-rv]');if(v){rcView=v.dataset.rv;rcKeep.clear();recon();$('#sheet').scrollTop=0;return}
+    const ok=t.closest('[data-rok]');if(ok){const k=ok.dataset.rok,x=G.find(y=>y.k===k);rcKeep.add(k);rc.c[k]?delete rc.c[k]:rc.c[k]={b:x.b,p:x.p};rcSave();const st=$('#sheet').scrollTop;recon();$('#sheet').scrollTop=st;return}
+    const rs=t.closest('[data-rs]');if(rs){const k=rs.dataset.k,x=G.find(y=>y.k===k),c=rc.c[k]||(rc.c[k]={b:x.b,p:x.p});rcKeep.add(k);const [kind,op]=[rs.dataset.rs[0],rs.dataset.rs[1]];c[kind]=Math.max(0,c[kind]+(op==='+'?1:-1));rcSave();const st=$('#sheet').scrollTop;recon();$('#sheet').scrollTop=st;return}
+    const a=t.closest('[data-ra]')?.dataset.ra;
+    if(a==='close')return close();
+    if(a==='found'){close();return addFlow()}
+    if(a==='cancel'){if(confirm('Discard this count? Your inventory is not changed.')){rc=null;rcSave();close()}return}
+    if(a==='review')return rcReview();
+  };
+  void keepScroll;
+}
+function rcReview(){
+  const G=rcGroups(),diffs=G.filter(x=>rcDiff(x,rc.c[x.k])),un=G.filter(x=>!rc.c[x.k]);
+  open(`<div class="mq rq"><h2 style="display:block">Review count<small>${diffs.length} change${diffs.length===1?'':'s'} · ${un.length} not counted</small></h2>
+  ${diffs.length?`<div class="rlist">${diffs.map(x=>`<div class="rrow off"><span class="dot" style="background:${bg(x.f)}"></span><div class="rn"><b>${esc(x.f.color)}</b><small>${esc(x.f.material)} · ${esc(rcDesc(x,rc.c[x.k]))}</small></div></div>`).join('')}</div>`:`<p class="hint">Everything you counted matches. 👍</p>`}
+  ${un.length?`<label class="rchk"><input type="checkbox" id="rcMark"> Mark the ${un.length} I didn’t count as “Check”</label>`:''}
+  <p class="hint">Extra partials are added at 500 g and marked “Check” so you can set how much is left. Missing ones are removed, lowest first.</p>
+  <div class="acts"><button class="btn" data-ra="back">Back</button><button class="btn pri" data-ra="apply">Apply</button></div></div>`);
+  $('#sheet').onclick=e=>{const a=e.target.closest('[data-ra]')?.dataset.ra;if(a==='back')return recon();if(a==='apply')rcApply(!!($('#rcMark')||{}).checked)};
+}
+function rcApply(markRest){
+  const before=snapshot(),G=rcGroups(),now=Date.now();let n=0;
+  G.forEach(x=>{const c=rc.c[x.k];
+    if(!c){if(markRest)x.m.forEach(f=>{if(!isOut(f))f.confirm=true});return}
+    x.m.forEach(f=>{f.confirm=false;f.updated=now});
+    const base=x.f;
+    for(let i=x.b;i<c.b;i++){addBox(base);n++}
+    let d=x.b-c.b;[...x.m].sort((a,b)=>(a.openG>0)-(b.openG>0)).forEach(f=>{while(d>0&&f.sealed>0){f.sealed--;d--;n++}});
+    for(let i=x.p;i<c.p;i++){const p=addPartial(base,500);p.confirm=true;n++}
+    d=x.p-c.p;x.m.filter(f=>f.openG>0).sort((a,b)=>a.openG-b.openG).forEach(f=>{if(d>0){f.openG=null;d--;n++}});
+    const all=data.filter(f=>gkey(f)===x.k),live=all.filter(f=>!isOut(f)),dead=all.filter(f=>isOut(f));
+    const drop=new Set((live.length?dead:dead.slice(1)).map(f=>f.id));
+    if(drop.size)data=data.filter(f=>!drop.has(f.id));
+  });
+  rc=null;rcSave();try{localStorage.setItem(KEY+'.reconAt',today())}catch(e){}
+  save();chips();render();close();
+  toast(n?`Inventory updated (${n} change${n===1?'':'s'})`:'Count saved — everything matched',()=>{data=JSON.parse(before);save();chips();render()});
+}
 function showTab(t){
   try{const w=JSON.parse(localStorage.getItem(KEY+'.want'));if(Array.isArray(w))want=w}catch(e){}
   if(t==='add')return addFlow();
   if(t==='more')return backup();
+  if(t==='count'){rcKeep.clear();return recon()}
   tab=t;const c=t==='colors';
   $('#colorsView').hidden=!c;$('#spoolsView').hidden=c;document.querySelector('.tools').hidden=c;
   document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
