@@ -834,14 +834,20 @@ function csv(){
   [...data].sort((a,b)=>a.material.localeCompare(b.material)||a.color.localeCompare(b.color)).forEach(f=>rows.push([f.brand,f.material,f.color,f.code,f.sealed,f.openG??'',(grams(f)/1000).toFixed(2),f.refill?'yes':'',f.confirm?'yes':'',f.notes]));
   return rows.map(r=>r.map(q).join(',')).join('\r\n');
 }
+const bakAt=()=>{try{return localStorage.getItem(KEY+'.bakAt')||''}catch(e){return ''}};
+async function saveFile(filename,text,type){
+  if(dl){try{await dl.save({filename,data:text});return 'ok'}catch(e){}}
+  const file=new File([text],filename,{type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:filename});return 'ok'}}catch(e){if(e&&e.name==='AbortError'){toast('Not saved');return ''}}
+  try{const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return 'dl'}catch(e){toast('Not saved');return ''}
+}
 function backup(){
   const pack=()=>JSON.stringify({app:'Filament Inventory',saved:today(),data,want,empties});
   open(`<div class="mq"><h2>Backup &amp; export</h2>
   <div class="blk"><div class="lbl"><span>Save to Files on your iPhone</span></div>
-   ${dl?`<button class="btn pri wide" data-b="savejson">Save backup file</button>
-   <button class="btn wide" data-b="savecsv">Save as spreadsheet (CSV)</button>
-   <p class="hint">In the share sheet that opens, choose <b>Save to Files</b>. The CSV opens in Numbers or Excel.</p>`
-   :`<p class="hint">Saving files isn’t available in this view. Use Copy below and paste into a note instead.</p>`}
+   <button class="btn pri wide" data-b="savejson">Save backup file</button>
+   <button class="btn wide" data-b="savecsv" style="margin-top:6px">Save as spreadsheet (CSV)</button>
+   <p class="hint">In the share sheet that opens, choose <b>Save to Files</b>, pick a folder (e.g. iCloud Drive), then tap Save. The CSV opens in Numbers or Excel.${bakAt()?`<br>Last backup: <b>${esc(bakAt())}</b>`:''}</p>
   </div>
   <div class="blk"><div class="lbl"><span>Restore</span></div>
    <div class="f" style="margin-top:6px"><label class="full">Choose a backup file from Files<input type="file" id="bkFile" accept=".json,.txt,application/json"></label></div>
@@ -857,7 +863,7 @@ function backup(){
     if(b==='close')return close();
     if(b==='savejson'||b==='savecsv'){
       const j=b==='savejson',filename=j?`Filament Inventory backup ${today()}.json`:`Filament Inventory ${today()}.csv`;
-      try{await dl.save({filename,data:j?pack():csv()});toast('Saved '+filename)}catch(err){toast('Not saved')}
+      const r=await saveFile(filename,j?pack():csv(),j?'application/json':'text/csv');if(r){if(j)try{localStorage.setItem(KEY+'.bakAt',today())}catch(e){}toast(r==='dl'?'Downloaded '+filename:'Saved '+filename)}
     }
     if(b==='copy'){try{await navigator.clipboard.writeText($('#bk').value);toast('Backup copied')}catch(err){$('#bk').select();toast('Select all and copy manually')}}
     if(b==='restore')restore($('#bk').value);
