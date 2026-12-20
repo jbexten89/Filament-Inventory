@@ -881,7 +881,8 @@ function backup(){
    <p class="hint">In the share sheet that opens, choose <b>Save to Files</b>, pick a folder (e.g. iCloud Drive), then tap Save. The CSV opens in Numbers or Excel.${bakAt()?`<br>Last backup: <b>${esc(bakAt())}</b>`:''}</p>
   </div>
   <div class="blk"><div class="lbl"><span>Restore</span></div>
-   <div class="f" style="margin-top:6px"><label class="full">Choose a backup file from Files<input type="file" id="bkFile" accept=".json,.txt,application/json"></label></div>
+   <label class="btn wide" style="margin-top:6px;display:flex;justify-content:center;align-items:center;cursor:pointer">Choose backup file…<input type="file" id="bkFile" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></label>
+   <p class="hint">Pick the file ending in <b>.json</b> that you saved from this app.</p>
    <details style="margin-top:8px"><summary class="hint">Copy / paste backup text</summary>
    <div class="f" style="margin-top:6px"><label class="full"><textarea id="bk" style="height:100px">${esc(pack())}</textarea></label></div>
    <div class="acts"><button class="btn" data-b="copy">Copy</button><button class="btn" data-b="restore">Restore from text</button></div></details>
