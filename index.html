@@ -869,7 +869,7 @@ const bakAt=()=>{try{return localStorage.getItem(KEY+'.bakAt')||''}catch(e){retu
 async function saveFile(filename,text,type){
   if(dl){try{await dl.save({filename,data:text});return 'ok'}catch(e){}}
   const file=new File([text],filename,{type});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:filename});return 'ok'}}catch(e){if(e&&e.name==='AbortError'){toast('Not saved');return ''}}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return 'ok'}}catch(e){if(e&&e.name==='AbortError'){toast('Not saved');return ''}}
   try{const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return 'dl'}catch(e){toast('Not saved');return ''}
 }
 function backup(){
