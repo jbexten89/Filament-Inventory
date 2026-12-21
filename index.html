@@ -389,9 +389,12 @@ input[type=range]{width:100%;accent-color:var(--blue);height:36px;margin:6px 0 0
 .topcover{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 22px);background:var(--bg);z-index:6;opacity:0;pointer-events:none;transition:opacity .15s}
 body.scrolled .topcover{opacity:1}
 
-#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(120% 60% at 50% -10%,#0d2440 0%,#07080A 60%) no-repeat,#07080A;transition:opacity .28s ease;cursor:pointer}
+#splash{position:fixed;inset:0;z-index:9999;display:block;background:radial-gradient(120% 60% at 50% -10%,#0d2440 0%,#07080A 60%) no-repeat,#07080A;transition:opacity .28s ease;cursor:pointer}
 #splash.out{opacity:0;pointer-events:none}
-#splash svg{width:150px;height:150px;overflow:visible}
+#splash svg{position:absolute;left:50%;top:44%;width:150px;height:150px;margin:-75px 0 0 -75px;overflow:visible}
+#splash .spt{position:absolute;left:0;right:0;top:calc(44% + 96px);text-align:center}
+#splash.still *{animation:none!important}#splash.still .slstr{stroke-dashoffset:0}#splash.still .slcap,#splash.still .spt{opacity:1}
+#splash.gone{display:none}
 #splash .spt{font:700 20px/1 "Nunito Sans",Avenir,system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink);opacity:0;animation:spfade .35s .35s ease forwards}
 #splash .slspin{transform-box:view-box;transform-origin:50px 50px;animation:spspin .85s cubic-bezier(.2,.7,.3,1) both}
 #splash .slstr{stroke-dasharray:1;stroke-dashoffset:1;animation:spdraw .7s .15s cubic-bezier(.3,.6,.3,1) forwards}
@@ -1135,10 +1138,17 @@ $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 $('#toastUndo').onclick=()=>{if(undo)undo();$('#toast').classList.remove('on')};
 save();chips();render();
-{const sp=$('#splash');let just=false;try{just=sessionStorage.getItem('updJust')==='1';sessionStorage.removeItem('updJust')}catch(e){}if(sp&&just)sp.remove();else if(sp){const go=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),320)};sp.addEventListener('click',go);setTimeout(go,1050)}}
+{const sp=$('#splash');let just=false;try{just=sessionStorage.getItem('updJust')==='1';sessionStorage.removeItem('updJust')}catch(e){}
+  if(sp){const go=()=>{if(sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>{if(sp.classList.contains('out'))sp.classList.add('gone')},320)};
+    sp.addEventListener('click',go);if(just){sp.classList.add('out','gone')}else setTimeout(go,1050);
+    // iPhone snapshots the screen when the app goes to the background and shows that picture on the next launch.
+    // Put the still spool up first so that picture matches the splash instead of flashing the old inventory.
+    const cover=()=>{sp.classList.remove('out','gone');sp.classList.add('still')};
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)cover();else setTimeout(go,250)});
+    addEventListener('pagehide',cover)}}
 const onScr=()=>document.body.classList.toggle('scrolled',scrollY>40);addEventListener('scroll',onScr,{passive:true});onScr();
 // Auto-update: the Home Screen app can hold an old copy; check for a newer one on launch
-const BUILD='1797873214';
+const BUILD='1797873417';
 if(/github\.io$/.test(location.hostname)){const chk=()=>fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);sessionStorage.setItem('updJust','1');location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}
 const undoWipe=()=>{try{const o=JSON.parse(localStorage.getItem(KEY+'.preWipe'));if(o&&Array.isArray(o.data)){data=o.data;empties=o.empties||0;saveE();save();chips();render();toast(`Restored ${o.data.length} entries`)}}catch(e){}};
