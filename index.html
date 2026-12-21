@@ -967,32 +967,40 @@ let brd='';
 let cMat='',cBrd='',cSeg='all',cSort='code';
 function renderColors(){
   const q=$('#cq').value.trim().toLowerCase();
-  const lab=(c,m)=>ovc(c)?'Overture '+m:m;const mats=[...new Set(Object.entries(LIB).filter(([c])=>!cBrd||(cBrd==='Overture')===ovc(c)).map(([c,l])=>lab(c,l[0])))];
-  const owned=code=>data.filter(f=>f.code===code&&!isOut(f)).reduce((a,f)=>a+f.sealed+(f.openG>0?1:0),0);
-  const boxes=code=>data.filter(f=>f.code===code).reduce((a,f)=>a+f.sealed,0),partials=code=>data.filter(f=>f.code===code&&f.openG>0).length;
+  const lab=(c,m)=>ovc(c)?'Overture '+m:m;let mats=[];
+  const isC=c=>c[0]==='@',mt=code=>isC(code)?(f=>gkey(f)===code.slice(1)):(f=>f.code===code);
+  const owned=code=>data.filter(f=>mt(code)(f)&&!isOut(f)).reduce((a,f)=>a+f.sealed+(f.openG>0?1:0),0);
+  const boxes=code=>data.filter(mt(code)).reduce((a,f)=>a+f.sealed,0),partials=code=>data.filter(f=>mt(code)(f)&&f.openG>0).length;
+  const brandOfX=x=>x.brand||(ovc(x.code)?'Overture':'Bambu Lab');
   const ord={};Object.keys(LIB).forEach((c,i)=>ord[c]=i);
   const all=Object.entries(LIB).map(([code,[m,n,h,h2]])=>({code,m:lab(code,m),n,h,h2}));
-  const base=all.filter(x=>(!cBrd||(cBrd==='Overture')===ovc(x.code))&&(!cMat||(cMat.startsWith('fam:')?fam(x.m)===cMat.slice(4):x.m===cMat))&&q.split(/\s+/).every(w=>`${x.n} ${ovc(x.code)?'':x.code} ${x.m}`.toLowerCase().includes(w)));
+  // owned spools that aren't in the Bambu/Overture catalog (other brands, custom colors)
+  const seenC=new Set();data.filter(f=>!isOut(f)&&!(f.code&&LIB[f.code])).forEach(f=>{const k=gkey(f);if(seenC.has(k))return;seenC.add(k);
+    const b=f.brand||'Other';all.push({code:'@'+k,brand:b,m:/bambu/i.test(b)?f.material:`${brandShort(b)} ${f.material}`,n:f.color,h:safeHex(f.hex),h2:f.hex2?safeHex(f.hex2):''})});
+  all.forEach((x,i)=>{if(isC(x.code))ord[x.code]=1e6+i});
+  const base=all.filter(x=>(!cBrd||brandOfX(x)===cBrd)&&(!cMat||(cMat.startsWith('fam:')?fam(x.m)===cMat.slice(4):x.m===cMat))&&q.split(/\s+/).every(w=>`${x.n} ${ovc(x.code)||isC(x.code)?'':x.code} ${x.m}`.toLowerCase().includes(w)));
   const segF={all:()=>true,have:x=>owned(x.code)>0,need:x=>!owned(x.code),want:x=>want.includes(x.code)};
   const seg=[['all','All'],['have','On Hand'],['need','Don’t have'],['want','★ Wishlist']];
   $('#cseg').innerHTML=`<div class="seg" role="tablist" style="grid-template-columns:repeat(4,minmax(0,1fr))">${seg.map(([k,l])=>`<button role="tab" aria-selected="${k===cSeg}" data-cs="${k}"><b>${l}</b><span>${base.filter(segF[k]).length}</span></button>`).join('')}</div>`;
+  mats=[...new Set(all.filter(x=>!cBrd||brandOfX(x)===cBrd).map(x=>x.m))];
   const fams=[...new Set(mats.map(fam))].sort();
   const mopts=[['','Any'],...fams.flatMap(F=>{const ms=mats.filter(m=>fam(m)===F).sort();return ms.length>1?[['fam:'+F,'All '+F],...ms.map(m=>[m,m])]:ms.map(m=>[m,m])})];
   const shopN=shopItems().length;
-  $('#cpk').innerHTML=`<label class="pick${cBrd?' on':''}"><span>Brand</span><b>${cBrd?brandShort(cBrd):'Brand'}</b><select id="cBrdSel" aria-label="Brand">${[['','Any'],['Bambu Lab','Bambu'],['Overture','Overture']].map(([v,t])=>`<option value="${v}"${v===cBrd?' selected':''}>${t}</option>`).join('')}</select></label><label class="pick${cMat?' on':''}"><span>Material</span><b>${esc(cMat?(mopts.find(o=>o[0]===cMat)||mopts[0])[1]:'Material')}</b><select id="cMatSel" aria-label="Material">${mopts.map(([v,t])=>`<option value="${esc(v)}"${v===cMat?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`+
+  $('#cpk').innerHTML=`<label class="pick${cBrd?' on':''}"><span>Brand</span><b>${cBrd?brandShort(cBrd):'Brand'}</b><select id="cBrdSel" aria-label="Brand">${[['','Any'],...[...new Set(all.map(brandOfX))].sort().map(b=>[b,brandShort(b)])].map(([v,t])=>`<option value="${v}"${v===cBrd?' selected':''}>${t}</option>`).join('')}</select></label><label class="pick${cMat?' on':''}"><span>Material</span><b>${esc(cMat?(mopts.find(o=>o[0]===cMat)||mopts[0])[1]:'Material')}</b><select id="cMatSel" aria-label="Material">${mopts.map(([v,t])=>`<option value="${esc(v)}"${v===cMat?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`+
     `<label class="pick ico${cSort!=='code'?' on':''}" title="Sort"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg><select id="cSortSel" aria-label="Sort by">${[['code','Number'],['name','Name'],['color','Color']].map(([v,t])=>`<option value="${v}"${v===cSort?' selected':''}>${t}</option>`).join('')}</select></label><button class="pick ico cart" data-shop aria-label="Shopping list"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>${shopN?`<i class="badge">${shopN}</i>`:''}</button>`;
-  const items=base.filter(segF[cSeg]).sort(cSort==='name'?(a,b)=>a.n.localeCompare(b.n):cSort==='color'?(a,b)=>hue(a.h)-hue(b.h):(a,b)=>ovc(a.code)&&ovc(b.code)?a.n.localeCompare(b.n):ord[a.code]-ord[b.code]);
+  const items=base.filter(segF[cSeg]).sort(cSort==='name'?(a,b)=>a.n.localeCompare(b.n):cSort==='color'?(a,b)=>hue(a.h)-hue(b.h):(a,b)=>(ovc(a.code)&&ovc(b.code))||(isC(a.code)&&isC(b.code))?a.n.localeCompare(b.n):ord[a.code]-ord[b.code]);
   const g={};items.forEach(x=>(g[x.m]??=[]).push(x));
   $('#cl').innerHTML=Object.entries(g).map(([m,v])=>{const have=v.filter(x=>owned(x.code)).length;
     return `<div class="cgrp"><h3>${esc(m)}${infoBtn(m)}</h3><span>${cSeg!=='all'||!have||have===v.length?`${v.length} color${v.length>1?'s':''}`:`you have ${have} of ${v.length}`}</span></div><div class="crows">${v.map(x=>{const n=owned(x.code);
-      return `<button class="crow${ovc(x.code)?' nc':''}" data-cc="${x.code}"><span class="dot" style="background:${x.h2?`linear-gradient(135deg,${x.h},${x.h2})`:x.h}"></span><span class="cn">${esc(x.n)}</span>${ovc(x.code)?'':`<span class="cc">${x.code}</span>`}<span class="hvs">${(()=>{const bx=boxes(x.code),pt=partials(x.code);return (bx?`<span class="hv" title="Sealed boxes"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 4l3-3h11l-3 3zM12 4l3-3v7l-3 3zM1 4h11v7H1z" fill="currentColor"/></svg>${bx}</span>`:'')+(pt?`<span class="hv pt" title="Partial spools"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>${pt}</span>`:'')||'<span class="hv no">—</span>'})()}</span><span class="st${want.includes(x.code)?' on':''}" aria-label="Wishlist">★</span></button>`}).join('')}</div>`}).join('')||'<p class="empty">No color matches.</p>';
+      return `<button class="crow${ovc(x.code)||isC(x.code)?' nc':''}" data-cc="${esc(x.code)}"><span class="dot" style="background:${x.h2?`linear-gradient(135deg,${x.h},${x.h2})`:x.h}"></span><span class="cn">${esc(x.n)}</span>${ovc(x.code)||isC(x.code)?'':`<span class="cc">${x.code}</span>`}<span class="hvs">${(()=>{const bx=boxes(x.code),pt=partials(x.code);return (bx?`<span class="hv" title="Sealed boxes"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 4l3-3h11l-3 3zM12 4l3-3v7l-3 3zM1 4h11v7H1z" fill="currentColor"/></svg>${bx}</span>`:'')+(pt?`<span class="hv pt" title="Partial spools"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>${pt}</span>`:'')||'<span class="hv no">—</span>'})()}</span>${isC(x.code)?'<span></span>':`<span class="st${want.includes(x.code)?' on':''}" aria-label="Wishlist">★</span>`}</button>`}).join('')}</div>`}).join('')||'<p class="empty">No color matches.</p>';
 }
 $('#cq').addEventListener('input',renderColors);
 $('#cseg').addEventListener('click',e=>{const c=e.target.closest('[data-cs]');if(c){cSeg=c.dataset.cs;renderColors()}});
 $('#cpk').addEventListener('click',e=>{if(e.target.closest('[data-shop]'))shopSheet()});
 $('#cpk').addEventListener('change',e=>{if(e.target.id==='cMatSel')cMat=e.target.value;if(e.target.id==='cBrdSel'){cBrd=e.target.value;cMat=''}if(e.target.id==='cSortSel')cSort=e.target.value;renderColors()});
 $('#cl').addEventListener('click',e=>{const r=e.target.closest('[data-cc]');if(!r)return;const code=r.dataset.cc;
-  if(e.target.closest('.st')){want=want.includes(code)?want.filter(c=>c!==code):[...want,code];saveWant();render();renderColors();return}
+  if(e.target.closest('.st')&&code[0]!=='@'){want=want.includes(code)?want.filter(c=>c!==code):[...want,code];saveWant();render();renderColors();return}
+  if(code[0]==='@')return groupSheet(code.slice(1),true);
   const hit=data.find(f=>f.code===code);if(hit)groupSheet(gkey(hit),true);else missSheet(code)});
 let tab='spools';
 
@@ -1116,7 +1124,7 @@ $('#toastUndo').onclick=()=>{if(undo)undo();$('#toast').classList.remove('on')};
 save();chips();render();
 const onScr=()=>document.body.classList.toggle('scrolled',scrollY>40);addEventListener('scroll',onScr,{passive:true});onScr();
 // Auto-update: the Home Screen app can hold an old copy; check for a newer one on launch
-const BUILD='1797828705';
+const BUILD='1797829168';
 if(/github\.io$/.test(location.hostname)){const chk=()=>fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}
 const undoWipe=()=>{try{const o=JSON.parse(localStorage.getItem(KEY+'.preWipe'));if(o&&Array.isArray(o.data)){data=o.data;empties=o.empties||0;saveE();save();chips();render();toast(`Restored ${o.data.length} entries`)}}catch(e){}};
