@@ -57,7 +57,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .rst.dim i{color:var(--mute);font-weight:400}
 .rok{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--blue);font-size:20px;padding:0}
 .rrow.ok .rok,.rrow.off .rok{color:var(--mute);font-size:18px}
-.rfoot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--panel);padding:10px 0 calc(env(safe-area-inset-bottom) + 28px);margin-bottom:0;box-shadow:0 -10px 14px -6px var(--panel)}
+.rfoot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--panel);padding:10px 0 calc(env(safe-area-inset-bottom) / 2 + 16px);margin-bottom:0;box-shadow:0 -10px 14px -6px var(--panel)}
 .rfoot .btn[disabled]{opacity:.45}
 .rcancel{display:block;margin:6px auto 0;background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline}
 .rchk{display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0 4px}
@@ -1116,7 +1116,7 @@ $('#toastUndo').onclick=()=>{if(undo)undo();$('#toast').classList.remove('on')};
 save();chips();render();
 const onScr=()=>document.body.classList.toggle('scrolled',scrollY>40);addEventListener('scroll',onScr,{passive:true});onScr();
 // Auto-update: the Home Screen app can hold an old copy; check for a newer one on launch
-const BUILD='1797828535';
+const BUILD='1797828705';
 if(/github\.io$/.test(location.hostname)){const chk=()=>fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}
 const undoWipe=()=>{try{const o=JSON.parse(localStorage.getItem(KEY+'.preWipe'));if(o&&Array.isArray(o.data)){data=o.data;empties=o.empties||0;saveE();save();chips();render();toast(`Restored ${o.data.length} entries`)}}catch(e){}};
