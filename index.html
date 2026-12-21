@@ -1135,11 +1135,11 @@ $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 $('#toastUndo').onclick=()=>{if(undo)undo();$('#toast').classList.remove('on')};
 save();chips();render();
-{const sp=$('#splash');if(sp){const go=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),320)};sp.addEventListener('click',go);setTimeout(go,1050)}}
+{const sp=$('#splash');let just=false;try{just=sessionStorage.getItem('updJust')==='1';sessionStorage.removeItem('updJust')}catch(e){}if(sp&&just)sp.remove();else if(sp){const go=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),320)};sp.addEventListener('click',go);setTimeout(go,1050)}}
 const onScr=()=>document.body.classList.toggle('scrolled',scrollY>40);addEventListener('scroll',onScr,{passive:true});onScr();
 // Auto-update: the Home Screen app can hold an old copy; check for a newer one on launch
-const BUILD='1797873069';
-if(/github\.io$/.test(location.hostname)){const chk=()=>fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
+const BUILD='1797873214';
+if(/github\.io$/.test(location.hostname)){const chk=()=>fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);sessionStorage.setItem('updJust','1');location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}
 const undoWipe=()=>{try{const o=JSON.parse(localStorage.getItem(KEY+'.preWipe'));if(o&&Array.isArray(o.data)){data=o.data;empties=o.empties||0;saveE();save();chips();render();toast(`Restored ${o.data.length} entries`)}}catch(e){}};
 if(wiped)toast('Inventory cleared — starting from zero',undoWipe);
