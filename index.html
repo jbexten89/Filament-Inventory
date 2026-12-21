@@ -479,6 +479,11 @@ let data,filter='All',shelf='',mat='',chk=false,sort='material',undo=null,applie
 try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 try{applied=JSON.parse(localStorage.getItem(KEY+'.shipments'))||[]}catch(e){}
 // New installs start empty (no sample/photo inventory)
+// One-time clear of existing inventory (Dec 2026). A copy is kept so it can be undone.
+let wiped=false;
+try{if(!localStorage.getItem(KEY+'.wipe1')){if(Array.isArray(data)&&data.length){localStorage.setItem(KEY+'.preWipe',JSON.stringify({data,empties:+localStorage.getItem(KEY+'.empty')||0,at:new Date().toISOString().slice(0,10)}));data=[];wiped=true}
+  applied=SHIPMENTS.map(x=>x.id);
+  localStorage.setItem(KEY+'.empty','0');localStorage.removeItem(KEY+'.recon');localStorage.setItem(KEY+'.wipe1','1')}}catch(e){}
 if(!Array.isArray(data)){data=[];applied=SHIPMENTS.map(x=>x.id)}
 function applyShip(s){for(const it of s.items){
     const hit=!it.add&&data.find(f=>f.code===it.code&&!f.refill&&(!it.make||f.material===it.make.material));
@@ -912,11 +917,12 @@ function backup(){
    <div class="f" style="margin-top:6px"><label class="full"><textarea id="bk" style="height:100px">${esc(pack())}</textarea></label></div>
    <div class="acts"><button class="btn" data-b="copy">Copy</button><button class="btn" data-b="restore">Restore from text</button></div></details>
   </div>
-  <div class="acts"><button class="btn pri" data-b="close" style="flex:1">Done</button></div></div>`);
+  <div class="acts">${(()=>{try{return localStorage.getItem(KEY+'.preWipe')?'<button class="btn" data-b="prewipe">Bring back old inventory</button>':''}catch(e){return ''}})()}<button class="btn pri" data-b="close" style="flex:1">Done</button></div></div>`);
   const restore=txt=>{try{const o=JSON.parse(txt),d=Array.isArray(o)?o:o.data;if(!Array.isArray(d))throw 0;const before=snapshot();data=d;if(!Array.isArray(o)&&Array.isArray(o.want)){want=o.want;saveWant()}if(!Array.isArray(o)&&o.empties>=0){empties=+o.empties;saveE()}if(!Array.isArray(o)&&Array.isArray(o.noLow)){noLow=o.noLow;saveNoLow()}if(!Array.isArray(o)&&o.tares&&typeof o.tares==='object'){tares=o.tares;saveTares()}close();commit('Restored backup',before)}catch(e){toast('That backup could not be read')}};
   $('#bkFile').onchange=e=>{const file=e.target.files[0];if(file)file.text().then(restore)};
   $('#sheet').onclick=async e=>{
     const b=e.target.closest('[data-b]')?.dataset.b;if(!b)return;
+    if(b==='prewipe'){if(confirm('Replace what’s in the app now with the inventory from before it was cleared?')){close();undoWipe()}return}
     if(b==='close')return close();
     if(b==='savejson'||b==='savecsv'){
       const j=b==='savejson',filename=j?`Filament Inventory backup ${today()}.json`:`Filament Inventory ${today()}.csv`;
@@ -1097,6 +1103,8 @@ $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 $('#toastUndo').onclick=()=>{if(undo)undo();$('#toast').classList.remove('on')};
 save();chips();render();
+const undoWipe=()=>{try{const o=JSON.parse(localStorage.getItem(KEY+'.preWipe'));if(o&&Array.isArray(o.data)){data=o.data;empties=o.empties||0;saveE();save();chips();render();toast(`Restored ${o.data.length} entries`)}}catch(e){}};
+if(wiped)toast('Inventory cleared — starting from zero',undoWipe);
 if(newShip.length){const n=newShip.reduce((t,s)=>t+s.items.reduce((a,i)=>a+(i.n||1),0),0);toast(`Added ${n} new spool${n>1?'s':''}`)};
 }
 </script>
