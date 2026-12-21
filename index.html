@@ -502,7 +502,7 @@ const isLow=f=>{if(isOut(f)||noLow.includes(gkey(f)))return false;const t=colorG
 const fmtKg=g=>(g/1000).toFixed(g%1000?1:0);
 
 function chips(){
-  const b=data.filter(base),n={All:b.length,'Sealed only':b.filter(f=>status(f,'Sealed only')).length,Partials:b.filter(f=>status(f,'Partials')).length,'Low / out':b.filter(f=>status(f,'Low / out')).length,Missing:missingLib().length+data.filter(isOut).length};
+  const b=data.filter(base),nk=a=>new Set(a.map(gkey)).size,n={All:nk(b.filter(f=>!isOut(f)||colorG(f)<=0)),'Sealed only':nk(b.filter(f=>status(f,'Sealed only'))),Partials:nk(b.filter(f=>status(f,'Partials'))),'Low / out':nk(b.filter(f=>status(f,'Low / out'))),Missing:missingLib().length+nk(data.filter(f=>isOut(f)&&colorG(f)<=0))};
   const seg=[['All','All'],['Sealed only','Sealed'],['Partials','Partials'],['Low / out','Low'],['Missing','Don’t have']];
   $('#filters').innerHTML=`<div class="seg" role="tablist">${seg.map(([k,l])=>`<button role="tab" aria-selected="${k===filter}" data-f="${esc(k)}"><b>${l}</b><span>${n[k]}</span></button>`).join('')}</div>`;
   const mats=[...new Set(data.filter(f=>!brd||f.brand===brd).map(f=>f.material))].sort();const brands=[...new Set(data.map(f=>f.brand).filter(Boolean))].sort();
@@ -574,7 +574,7 @@ function stats(){
   const uniq=a=>{const seen=new Set();return a.filter(f=>{const k=gkey(f);return seen.has(k)?false:(seen.add(k),true)})};
   const low=uniq(data.filter(isLow)),out=uniq(data.filter(f=>isOut(f)&&colorG(f)<=0));
   $('#sSpools').textContent=spools;$('#sKg').textContent=fmtKg(g);
-  $('#sColors').textContent=data.filter(f=>!isOut(f)).length;
+  $('#sColors').textContent=new Set(data.filter(f=>!isOut(f)).map(gkey)).size;
   const q=$('#q').value.trim();
   const ctx=[{'Sealed only':'Sealed','Partials':'Partials','Low / out':'Low / out','Missing':'Don’t have'}[filter],...(filter==='Missing'?[]:[mat&&matLabel(mat),shelf,chk?'To check':'']),q?`“${q}”`:''].filter(Boolean);
   $('#specL').textContent=ctx.length?ctx.join(' · '):'Stock by color';
