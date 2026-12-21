@@ -478,7 +478,8 @@ const SHIPMENTS=[
 let data,filter='All',shelf='',mat='',chk=false,sort='material',undo=null,applied=[];
 try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 try{applied=JSON.parse(localStorage.getItem(KEY+'.shipments'))||[]}catch(e){}
-if(!Array.isArray(data))data=SEED();
+// New installs start empty (no sample/photo inventory)
+if(!Array.isArray(data)){data=[];applied=SHIPMENTS.map(x=>x.id)}
 function applyShip(s){for(const it of s.items){
     const hit=!it.add&&data.find(f=>f.code===it.code&&!f.refill&&(!it.make||f.material===it.make.material));
     if(hit){hit.sealed+=it.n;hit.updated=Date.now()}
@@ -720,6 +721,7 @@ render=function(){
   const items=data.filter(match).map(view);
   const by={material:(a,b)=>a.material.localeCompare(b.material)||hue(a.hex)-hue(b.hex),brand:(a,b)=>(a.brand||'Other').localeCompare(b.brand||'Other')||a.material.localeCompare(b.material)||hue(a.hex)-hue(b.hex),color:(a,b)=>hue(a.hex)-hue(b.hex),qty:(a,b)=>grams(b)-grams(a),least:(a,b)=>grams(a)-grams(b),loc:(a,b)=>a.loc.localeCompare(b.loc)||hue(a.hex)-hue(b.hex)}[sort];
   items.sort(by);
+  if(!data.length){$('#list').innerHTML=`<div class="empty"><p style="font-size:17px;color:var(--ink)">No filament yet</p><p>Add your spools, or restore a backup file you saved earlier.</p><div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><button class="btn pri" id="e0add">+ Add filament</button><button class="btn" id="e0bk">Restore backup</button></div></div>`;$('#e0add').onclick=()=>showTab('add');$('#e0bk').onclick=()=>showTab('more');return}
   if(!items.length){$('#list').innerHTML=`<div class="empty"><p>No filament matches.</p>${(mat||brd||shelf||chk||filter!=='All'||$('#q').value)?'<button class="btn pri" id="clrAll">Clear all filters</button>':''}</div>`;const cb=$('#clrAll');if(cb)cb.onclick=()=>{mat='';brd='';shelf='';chk=false;filter='All';$('#q').value='';$('#q').parentElement.classList.remove('has');chips();render()};return}
   const key=sort==='material'?'material':sort==='brand'?'brand':sort==='loc'?'loc':null;
   if(!key){$('#list').innerHTML=`<div class="grid">${tiles(items)}</div>`;return}
