@@ -365,6 +365,12 @@ input[type=range]{width:100%;accent-color:var(--blue);height:36px;margin:6px 0 0
 .tabs .addt span.pl{width:36px;height:22px;border-radius:11px;background:var(--blue);color:#04121f;display:grid;place-items:center;font-size:19px;font-weight:600;line-height:1;margin-bottom:0}
 .tabs .addt{color:var(--ink)}
 .scrim{z-index:10}
+
+.duo{position:relative;display:block;width:fit-content;margin:0 auto 0 calc(50% - 60px)}
+.tile .duo svg.bx{margin-left:0;margin-right:0}
+.duosp{position:absolute;right:-30px;bottom:6px}
+.tile .duosp svg{width:52px;height:52px;margin:0}
+@media(max-width:600px){.duo{margin-left:calc(50% - 56px)}.duosp{right:-26px;bottom:2px}.tile .duosp svg{width:42px;height:42px;margin:0}}
 </style>
 <section class="wrap" id="colorsView" hidden>
 <div class="ctools"><div class="qrow"><div class="sbox"><span class="sfield"><input class="search" id="cq" type="search" enterkeyhint="search" placeholder="Search…" autocomplete="off"><button class="sclr" type="button" aria-label="Clear search">✕</button></span><button class="sdone" type="button">Cancel</button></div><div id="cpk"></div></div><div class="row" id="cseg"></div></div>
@@ -607,7 +613,7 @@ function tiles(list){
 function groupTile(k,m){
   const f=m[0],sealed=m.reduce((a,x)=>a+x.sealed,0),parts=m.filter(x=>x.openG>0).sort((a,b)=>b.openG-a.openG);
   const boxed=m.find(x=>x.sealed>0);
-  const art=boxed?boxArt(boxed):spoolArt(parts[0]||f);
+  const art=boxed&&parts.length?`<span class="duo">${boxArt(boxed)}<span class="duosp">${spoolArt(parts[0])}</span></span>`:boxed?boxArt(boxed):spoolArt(parts[0]||f);
   const tags=[m.some(isLow)?'<span class="tag low">Low</span>':'',noLow.includes(k)?'<span class="tag mute" title="Low warnings off">🔕</span>':'',m.some(x=>x.confirm)?'<span class="tag chk">Check</span>':''].join('');
   const sum=[sealed?`${sealed} sealed`:'',parts.length?`${parts.length} partial${parts.length>1?'s':''}`:''].filter(Boolean).join(' · ');
   return `<button class="tile grp" data-g="${esc(k)}" style="--c:${safeHex(f.hex)}">
