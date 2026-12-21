@@ -371,6 +371,14 @@ input[type=range]{width:100%;accent-color:var(--blue);height:36px;margin:6px 0 0
 .duosp{position:absolute;right:-30px;bottom:6px}
 .tile .duosp svg{width:52px;height:52px;margin:0}
 @media(max-width:600px){.duo{margin-left:calc(50% - 56px)}.duosp{right:-26px;bottom:2px}.tile .duosp svg{width:42px;height:42px;margin:0}}
+
+.wrow input#mW{width:84px}.wrow .tare{background:none!important;border:0!important;color:var(--blue)!important;font-size:13px;padding:0 4px!important;white-space:nowrap}
+.shopbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:40px;margin:0 0 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:600 15px/1 inherit;font-family:inherit}
+.shopbtn span{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--amber);color:#111;font-size:13px;display:inline-grid;place-items:center}.shopbtn span:empty{display:none}
+.shq h2 small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:3px}
+.shq .rrow{grid-template-columns:22px 1fr}.shq .rrow.want{border-color:#2F9BFF66}.shq .rrow.low{border-color:#E3A04F99}.shq .rrow.out{border-color:#e5484d99}
+.shq .why{color:var(--ink)!important;opacity:.85}.shq .rrow.low .why{color:var(--amber)!important}
+.shacts{display:flex;gap:14px;margin-top:6px;flex-wrap:wrap}.shacts .lnk{background:none;border:0;padding:0;color:var(--blue);font:600 14px inherit;font-family:inherit;text-decoration:none}.shacts .mut{color:var(--mute)}
 </style>
 <section class="wrap" id="colorsView" hidden>
 <div class="ctools"><div class="qrow"><div class="sbox"><span class="sfield"><input class="search" id="cq" type="search" enterkeyhint="search" placeholder="Search…" autocomplete="off"><button class="sclr" type="button" aria-label="Clear search">✕</button></span><button class="sdone" type="button">Cancel</button></div><div id="cpk"></div></div><div class="row" id="cseg"></div></div>
@@ -788,6 +796,10 @@ function edit(id){
   };
 }
 // ---- Quick manage sheet: everything applies instantly, one Undo on close ----
+const TARE0={'Bambu Lab':250,'Overture':170};
+let tares=(()=>{try{return JSON.parse(localStorage.getItem(KEY+'.tare'))||{}}catch(e){return {}}})();
+const saveTares=()=>{try{localStorage.setItem(KEY+'.tare',JSON.stringify(tares))}catch(e){}};
+const tareOf=b=>tares[b||'Other']??TARE0[b]??200;
 function manage(id){
   const f=data.find(x=>x.id===id);if(!f)return;
   const before=snapshot();
@@ -798,6 +810,7 @@ function manage(id){
    <input type="range" id="mR" min="0" max="1000" step="10" aria-label="Grams left on open spool">
    <div class="pills np"><button data-p="1000">Full</button><button data-p="750">¾</button><button data-p="500">½</button><button data-p="250">¼</button><button data-p="0">Empty</button></div>
    <div class="pills np"><span class="lbl">Printed</span><button data-u="25">−25</button><button data-u="50">−50</button><button data-u="100">−100</button><button data-u="250">−250</button><input id="mU" type="number" inputmode="numeric" enterkeyhint="done" placeholder="g" aria-label="Other grams used"></div>
+   <div class="pills np wrow"><span class="lbl">⚖︎ Weighs</span><input id="mW" type="number" inputmode="numeric" enterkeyhint="done" placeholder="g" aria-label="Scale reading in grams"><button data-a="weigh">Set</button><button class="tare" data-a="tare" id="mT"></button></div>
   </div>
   <div class="addrow"><span>Add another</span><button class="btn" data-a="box">+ Sealed box</button><button class="btn" data-a="part">+ Partial</button></div>
   <div class="acts"><button class="btn" data-a="details">Details</button><span id="mOk"></span><button class="btn pri" data-a="done">Done</button></div>
@@ -809,6 +822,7 @@ function manage(id){
     $('#mG').textContent=f.openG>0?`${f.openG} g left`:'none open';
     $('#mOpen').style.visibility=f.sealed>0?'':'hidden';
     $('#mOpen').textContent=f.openG>0?'Swap new':'Open one';
+    $('#mT').textContent=`− ${tareOf(f.brand)} g spool`;
     $('#mOk').outerHTML=f.confirm?'<button class="btn" id="mOk" data-a="ok">✓ Looks right</button>':'<span id="mOk" hidden></span>';
   };
   let prevOpen=f.openG>0;
@@ -817,6 +831,7 @@ function manage(id){
     f.openG=Math.max(0,f.openG-g);apply();toast(`−${g} g ${f.color}`)};
   draw();
   $('#mR').oninput=e=>{f.openG=+e.target.value;apply()};
+  $('#mW').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#sheet [data-a="weigh"]').click()}};
   $('#mU').onkeydown=e=>{if(e.key==='Enter'){use(+e.target.value);e.target.value='';e.target.blur()}};
   $('#mU').onchange=e=>{if(e.target.value){use(+e.target.value);e.target.value=''}};
   onClose=()=>{if(snapshot()!==before)commit(`Updated ${f.color}`,before)};
@@ -829,6 +844,8 @@ function manage(id){
     if(a==='s+'){f.sealed++;apply()}
     if(a==='openNew'&&f.sealed>0){const swapped=f.openG>0;f.sealed--;f.openG=FULL;if(swapped&&!f.refill){empties++;saveE()}if(f.refill&&empties>0){empties--;saveE()}prevOpen=true;apply();toast(f.refill?`Loaded a ${f.color} refill onto an empty spool`:`Opened a ${f.color} spool`)}
     if(a==='ok'){f.confirm=false;apply()}
+    if(a==='weigh'){const w=+$('#mW').value;if(!(w>0))return toast('Type what the scale reads');const g=Math.min(FULL,Math.max(0,Math.round(w-tareOf(f.brand))));f.openG=g;f.confirm=false;$('#mW').value='';$('#mW').blur();apply();toast(g>0?`${f.color}: ${g} g left (scale ${w} − spool ${tareOf(f.brand)})`:'That’s just the empty spool — marked empty')}
+    if(a==='tare'){const v=prompt(`Empty spool weight for ${f.brand||'this brand'} (g). Weigh an empty one to be exact.`,tareOf(f.brand));if(v!==null&&+v>=0){tares[f.brand||'Other']=Math.round(+v);saveTares();draw()}}
     if(a==='done')close();
     if(a==='details'){close();edit(f.id)}
     if(a==='box'){addBox(f);save();chips();render();draw();toast(`Added a ${f.color} box on the shelf`)}
@@ -879,7 +896,7 @@ async function saveFile(filename,text,type){
   try{const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return 'dl'}catch(e){toast('Not saved');return ''}
 }
 function backup(){
-  const pack=()=>JSON.stringify({app:'Filament Inventory',saved:today(),data,want,empties,noLow});
+  const pack=()=>JSON.stringify({app:'Filament Inventory',saved:today(),data,want,empties,noLow,tares});
   open(`<div class="mq"><h2>Backup &amp; export</h2>
   <div class="blk"><div class="lbl"><span>Save to Files on your iPhone</span></div>
    <button class="btn pri wide" data-b="savejson">Save backup file</button>
@@ -894,7 +911,7 @@ function backup(){
    <div class="acts"><button class="btn" data-b="copy">Copy</button><button class="btn" data-b="restore">Restore from text</button></div></details>
   </div>
   <div class="acts"><button class="btn pri" data-b="close" style="flex:1">Done</button></div></div>`);
-  const restore=txt=>{try{const o=JSON.parse(txt),d=Array.isArray(o)?o:o.data;if(!Array.isArray(d))throw 0;const before=snapshot();data=d;if(!Array.isArray(o)&&Array.isArray(o.want)){want=o.want;saveWant()}if(!Array.isArray(o)&&o.empties>=0){empties=+o.empties;saveE()}if(!Array.isArray(o)&&Array.isArray(o.noLow)){noLow=o.noLow;saveNoLow()}close();commit('Restored backup',before)}catch(e){toast('That backup could not be read')}};
+  const restore=txt=>{try{const o=JSON.parse(txt),d=Array.isArray(o)?o:o.data;if(!Array.isArray(d))throw 0;const before=snapshot();data=d;if(!Array.isArray(o)&&Array.isArray(o.want)){want=o.want;saveWant()}if(!Array.isArray(o)&&o.empties>=0){empties=+o.empties;saveE()}if(!Array.isArray(o)&&Array.isArray(o.noLow)){noLow=o.noLow;saveNoLow()}if(!Array.isArray(o)&&o.tares&&typeof o.tares==='object'){tares=o.tares;saveTares()}close();commit('Restored backup',before)}catch(e){toast('That backup could not be read')}};
   $('#bkFile').onchange=e=>{const file=e.target.files[0];if(file)file.text().then(restore)};
   $('#sheet').onclick=async e=>{
     const b=e.target.closest('[data-b]')?.dataset.b;if(!b)return;
@@ -940,7 +957,8 @@ function renderColors(){
   const base=all.filter(x=>(!cBrd||(cBrd==='Overture')===ovc(x.code))&&(!cMat||(cMat.startsWith('fam:')?fam(x.m)===cMat.slice(4):x.m===cMat))&&q.split(/\s+/).every(w=>`${x.n} ${ovc(x.code)?'':x.code} ${x.m}`.toLowerCase().includes(w)));
   const segF={all:()=>true,have:x=>owned(x.code)>0,need:x=>!owned(x.code),want:x=>want.includes(x.code)};
   const seg=[['all','All'],['have','On Hand'],['need','Don’t have'],['want','★ Wishlist']];
-  $('#cseg').innerHTML=`<div class="seg" role="tablist" style="grid-template-columns:repeat(4,minmax(0,1fr))">${seg.map(([k,l])=>`<button role="tab" aria-selected="${k===cSeg}" data-cs="${k}"><b>${l}</b><span>${base.filter(segF[k]).length}</span></button>`).join('')}</div>`;
+  const shopN=shopItems().length;
+  $('#cseg').innerHTML=`<button class="shopbtn" data-shop>🛒 Shopping list<span>${shopN||''}</span></button><div class="seg" role="tablist" style="grid-template-columns:repeat(4,minmax(0,1fr))">${seg.map(([k,l])=>`<button role="tab" aria-selected="${k===cSeg}" data-cs="${k}"><b>${l}</b><span>${base.filter(segF[k]).length}</span></button>`).join('')}</div>`;
   const fams=[...new Set(mats.map(fam))].sort();
   const mopts=[['','Any'],...fams.flatMap(F=>{const ms=mats.filter(m=>fam(m)===F).sort();return ms.length>1?[['fam:'+F,'All '+F],...ms.map(m=>[m,m])]:ms.map(m=>[m,m])})];
   $('#cpk').innerHTML=`<label class="pick${cBrd?' on':''}"><span>Brand</span><b>${cBrd?brandShort(cBrd):'Brand'}</b><select id="cBrdSel" aria-label="Brand">${[['','Any'],['Bambu Lab','Bambu'],['Overture','Overture']].map(([v,t])=>`<option value="${v}"${v===cBrd?' selected':''}>${t}</option>`).join('')}</select></label><label class="pick${cMat?' on':''}"><span>Material</span><b>${esc(cMat?(mopts.find(o=>o[0]===cMat)||mopts[0])[1]:'Material')}</b><select id="cMatSel" aria-label="Material">${mopts.map(([v,t])=>`<option value="${esc(v)}"${v===cMat?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`+
@@ -952,7 +970,7 @@ function renderColors(){
       return `<button class="crow${ovc(x.code)?' nc':''}" data-cc="${x.code}"><span class="dot" style="background:${x.h2?`linear-gradient(135deg,${x.h},${x.h2})`:x.h}"></span><span class="cn">${esc(x.n)}</span>${ovc(x.code)?'':`<span class="cc">${x.code}</span>`}<span class="hvs">${(()=>{const bx=boxes(x.code),pt=partials(x.code);return (bx?`<span class="hv" title="Sealed boxes"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 4l3-3h11l-3 3zM12 4l3-3v7l-3 3zM1 4h11v7H1z" fill="currentColor"/></svg>${bx}</span>`:'')+(pt?`<span class="hv pt" title="Partial spools"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>${pt}</span>`:'')||'<span class="hv no">—</span>'})()}</span><span class="st${want.includes(x.code)?' on':''}" aria-label="Wishlist">★</span></button>`}).join('')}</div>`}).join('')||'<p class="empty">No color matches.</p>';
 }
 $('#cq').addEventListener('input',renderColors);
-$('#cseg').addEventListener('click',e=>{const c=e.target.closest('[data-cs]');if(c){cSeg=c.dataset.cs;renderColors()}});
+$('#cseg').addEventListener('click',e=>{if(e.target.closest('[data-shop]'))return shopSheet();const c=e.target.closest('[data-cs]');if(c){cSeg=c.dataset.cs;renderColors()}});
 $('#cpk').addEventListener('change',e=>{if(e.target.id==='cMatSel')cMat=e.target.value;if(e.target.id==='cBrdSel'){cBrd=e.target.value;cMat=''}if(e.target.id==='cSortSel')cSort=e.target.value;renderColors()});
 $('#cl').addEventListener('click',e=>{const r=e.target.closest('[data-cc]');if(!r)return;const code=r.dataset.cc;
   if(e.target.closest('.st')){want=want.includes(code)?want.filter(c=>c!==code):[...want,code];saveWant();render();renderColors();return}
@@ -1028,6 +1046,38 @@ function rcApply(markRest){
   rc=null;rcSave();try{localStorage.setItem(KEY+'.reconAt',today())}catch(e){}
   save();chips();render();close();
   toast(n?`Inventory updated (${n} change${n===1?'':'s'})`:'Count saved — everything matched',()=>{data=JSON.parse(before);save();chips();render()});
+}
+
+// ---------- Shopping list ----------
+const storeURL=(brand,material,color)=>{const q=encodeURIComponent(`${material} ${color}`);return /bambu/i.test(brand)?`https://us.store.bambulab.com/search?q=${q}`:/overture/i.test(brand)?`https://overture3d.com/search?q=${q}`:`https://www.amazon.com/s?k=${encodeURIComponent(`${brand} ${material} ${color} filament`)}`};
+function shopItems(){
+  const seen=new Set(),out=[];
+  const push=(k,o)=>{if(seen.has(k))return;seen.add(k);out.push(o)};
+  data.filter(f=>isOut(f)&&colorG(f)<=0).forEach(f=>push(f.code||gkey(f),{key:gkey(f),code:f.code,brand:f.brand,material:f.material,color:f.color,hex:f.hex,hex2:f.hex2,why:'Out',cls:'out'}));
+  data.filter(isLow).forEach(f=>push(f.code||gkey(f),{key:gkey(f),code:f.code,brand:f.brand,material:f.material,color:f.color,hex:f.hex,hex2:f.hex2,why:`Low · ${colorG(f)} g left`,cls:'low'}));
+  want.forEach(c=>{const l=LIB[c];if(l)push(c,{code:c,brand:ovc(c)?'Overture':'Bambu Lab',material:l[0],color:l[1],hex:l[2],hex2:l[3],why:'Wishlist',cls:'want'})});
+  return out;
+}
+const shopLine=x=>`${brandShort(x.brand||'')} ${x.material} ${x.color}${cshow(x.code)?' '+cshow(x.code):''} — ${x.why}`.trim();
+function shopSheet(){
+  const L=shopItems();
+  open(`<div class="mq shq"><h2 style="display:block">Shopping list<small>${L.length?`${L.length} item${L.length===1?'':'s'} · low, out and wishlist`:'Nothing to buy right now'}</small></h2>
+  ${L.length?`<div class="rlist">${L.map((x,i)=>`<div class="rrow ${x.cls}"><span class="dot" style="background:${bg(x)}"></span>
+   <div class="rn"><b>${esc(x.color)}</b><small>${esc([brandShort(x.brand||''),x.material,cshow(x.code)].filter(Boolean).join(' · '))}</small><small class="why">${esc(x.why)}</small>
+   <div class="shacts"><a class="lnk" href="${storeURL(x.brand||'',x.material,x.color)}" target="_blank" rel="noopener">Store ↗</a><button class="lnk" data-sh="got" data-i="${i}">Bought one</button>${x.cls==='want'?`<button class="lnk mut" data-sh="rm" data-i="${i}">Remove</button>`:''}</div></div></div>`).join('')}</div>`
+   :`<p class="hint">Colors show up here when they run low or out, or when you star them on the Colors tab.</p>`}
+  <div class="acts">${L.length?'<button class="btn" data-sh="share">Share / copy list</button>':''}<button class="btn pri" data-sh="done">Done</button></div></div>`);
+  $('#sheet').onclick=async e=>{const b=e.target.closest('[data-sh]');if(!b)return;const k=b.dataset.sh,x=L[+b.dataset.i];
+    if(k==='done')return close();
+    if(k==='rm'){want=want.filter(c=>c!==x.code);saveWant();render();if(!$('#colorsView').hidden)renderColors();return shopSheet()}
+    if(k==='got'){const before=snapshot();const f=x.key?data.find(y=>gkey(y)===x.key&&!isOut(y))||data.find(y=>gkey(y)===x.key):null;
+      if(f)addBox(f);else if(x.code&&LIB[x.code])addCode(x.code);
+      if(x.code&&want.includes(x.code)){want=want.filter(c=>c!==x.code);saveWant()}
+      save();chips();render();if(!$('#colorsView').hidden)renderColors();shopSheet();toast(`Added a sealed ${x.color}`,()=>{data=JSON.parse(before);save();chips();render();shopSheet()});return}
+    if(k==='share'){const txt='Filament to buy\n'+L.map(x=>'☐ '+shopLine(x)).join('\n');
+      try{if(navigator.share){await navigator.share({text:txt});return}}catch(err){if(err&&err.name==='AbortError')return}
+      try{await navigator.clipboard.writeText(txt);toast('List copied — paste it in Notes or Reminders')}catch(err){prompt('Copy your list:',txt)}}
+  };
 }
 function showTab(t){
   try{const w=JSON.parse(localStorage.getItem(KEY+'.want'));if(Array.isArray(w))want=w}catch(e){}
