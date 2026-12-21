@@ -413,6 +413,7 @@ const LIB={
 13901:['PLA Silk Multi','Gilded Rose','#E8A0A0','#D4AF37'],13902:['PLA Silk Multi','Midnight Blaze','#1E2A78','#C0392B'],13903:['PLA Silk Multi','Neon City','#2F5BFF','#E83E8C'],13904:['PLA Silk Multi','Blue Hawaii','#1E88E5','#2ECC71'],13905:['PLA Silk Multi','Velvet Eclipse','#151515','#A4161A'],13906:['PLA Silk Multi','South Beach','#FF7FA8','#3BC1E3'],13909:['PLA Silk Multi','Aurora Purple','#6A3FB5','#2FB6C9'],13912:['PLA Silk Multi','Dawn Radiance','#F7B267','#F25F5C'],13913:['PLA Silk Multi','Mystic Magenta','#8E1F8B','#E0559F'],13916:['PLA Silk Multi','Phantom Blue','#1C2A6B','#5DA9E9'],
 10900:['PLA Basic Gradient','Arctic Whisper','#FFFFFF','#8FD3F4'],10901:['PLA Basic Gradient','Solar Breeze','#F9D423','#FF6B6B'],10902:['PLA Basic Gradient','Ocean to Meadow','#1E6FD9','#7ED957'],10903:['PLA Basic Gradient','Pink Citrus','#FF8FB1','#FFC93C'],10904:['PLA Basic Gradient','Mint Lime','#7FE3C3','#C6E84F'],10905:['PLA Basic Gradient','Blueberry Bubblegum','#4A5FD8','#F28DC4'],10906:['PLA Basic Gradient','Dusk Glare','#5B3E96','#FF8C42'],10907:['PLA Basic Gradient','Cotton Candy Cloud','#F7B6D2','#B8D8F8'],
 15200:['PLA Glow','Glow Pink','#F17B8F'],15300:['PLA Glow','Glow Orange','#FF9D5B'],15400:['PLA Glow','Glow Yellow','#F8FF80'],15500:['PLA Glow','Glow Green','#A1FFAC'],15600:['PLA Glow','Glow Blue','#7AC0E9'],
+35100:['PETG Matte','White','#EFEFEB'],35101:['PETG Matte','Black','#1E1E1E'],35102:['PETG Matte','Gray','#8B8E90'],35500:['PETG Matte','Lime','#B6D23A'],35501:['PETG Matte','Avocado Green','#5E7B3B'],35600:['PETG Matte','Baby Blue','#A8CDEB'],35700:['PETG Matte','Pink','#F1B3C4'],35702:['PETG Matte','Violet','#8D6EC1'],
 33100:['PETG HF','White','#FFFFFF'],33101:['PETG HF','Gray','#ADB1B2'],33102:['PETG HF','Black','#000000'],33103:['PETG HF','Dark Gray','#515151'],33200:['PETG HF','Red','#EB3A3A'],33300:['PETG HF','Orange','#F75403'],33400:['PETG HF','Yellow','#FFD00B'],33401:['PETG HF','Cream','#F3E0B8'],33500:['PETG HF','Green','#00AE42'],33501:['PETG HF','Lime Green','#6EE53C'],33502:['PETG HF','Forest Green','#39541A'],33600:['PETG HF','Blue','#002E96'],33601:['PETG HF','Lake Blue','#1F79E5'],33801:['PETG HF','Peanut Brown','#875718'],
 30103:['PETG Basic','Clear','#F0F0F0'],30105:['PETG Basic','Black','#000000'],30106:['PETG Basic','White','#FFFFFF'],30107:['PETG Basic','Gray','#9A9A9A'],30108:['PETG Basic','Misty Blue','#8FA7BF'],30201:['PETG Basic','Red','#C8102E'],30301:['PETG Basic','Orange','#F26B21'],30402:['PETG Basic','Yellow','#F6C800'],30403:['PETG Basic','Dark Beige','#B9A27E'],30404:['PETG Basic','Lime Green','#9BD13A'],30502:['PETG Basic','Green','#2E8B3F'],30503:['PETG Basic','Pine Green','#1F4D36'],30603:['PETG Basic','Reflex Blue','#1E2F97'],30604:['PETG Basic','Navy Blue','#1B2A4A'],30800:['PETG Basic','Dark Brown','#4E3527']
 };
@@ -435,7 +436,7 @@ mk(10700,1,{refill:true,color:'Purple (refill)',notes:'Unlabeled refill in bag �
 const SHIPMENTS=[
  {id:'2026-12-14-box',label:'Dec 14 box',items:[
   {code:'10700',n:1},{code:'10100',n:7},{code:'10101',n:2},
-  {code:'33100',n:1,make:{material:'PETG Matte',color:'White',hex:'#F4F4F1',temp:'230–260 °C',dry:'65 °C, 8 h',notes:'Comes with spool. Code read from a small label — check it.',confirm:true}}
+  {code:'35100',n:1,make:{material:'PETG Matte',color:'White',hex:'#F4F4F1',temp:'230–260 °C',dry:'65 °C, 8 h',notes:'Comes with spool. Code read from a small label — check it.',confirm:true}}
  ]},
  {id:'2026-12-14-reusable',label:'3 reusable-spool rolls',items:[
   {code:'',n:0,add:true,make:{material:'PLA',color:'Gold Tan',hex:'#C99A45',openG:1000,notes:'On a reusable spool, no label. Looks nearly full — set grams, code and material.',confirm:true}},
@@ -504,6 +505,7 @@ try{localStorage.setItem(KEY+'.shipments',JSON.stringify(applied))}catch(e){}
 // one-time: rolls on reusable spools live on the spool rack
 try{if(!localStorage.getItem(KEY+'.codeFix1')){data.forEach(f=>{if(f.code==='10600'){f.code='10601'}});localStorage.setItem(KEY+'.codeFix1','1')}}catch(e){}
 data.forEach(f=>{if(!f.code&&/overture/i.test(f.brand||'')){const k=Object.keys(LIB).find(c=>ovc(c)&&LIB[c][0].toLowerCase()===(f.material||'').toLowerCase()&&LIB[c][1].toLowerCase()===(f.color||'').toLowerCase());if(k)f.code=k}});
+data.forEach(f=>{if(f.code==='33100'&&f.material==='PETG Matte')f.code='35100'});
 data.forEach(f=>{if(f.code==='13504'&&f.hex&&f.hex.toLowerCase()==='#424379')f.hex='#2F3C7E'});
 try{if(!localStorage.getItem(KEY+'.rackMig')){data.forEach(f=>{if(/reusable spool/.test(f.notes)&&f.loc==='Shelf')f.loc='Spool rack'});localStorage.setItem(KEY+'.rackMig','1')}}catch(e){}
 const locsAll=()=>[...new Set([...LOCS,...data.map(f=>f.loc).filter(Boolean)])];
@@ -651,7 +653,7 @@ const MATINFO={
  galaxy:{n:'PLA Galaxy',best:'Decor, gifts, panels and covers where you want a sparkle finish.',why:'Glitter flecks hide layer lines and small flaws.',avoid:'Same heat and sun limits as PLA.',tip:'Large flat or gently curved surfaces show the sparkle best.'},
  glow:{n:'PLA Glow',best:'Glow-in-the-dark signs, light-switch covers, toys, markers and Halloween prints.',why:'Charges in light and glows for a while in the dark.',avoid:'The standard brass nozzle; the glow powder is abrasive.',tip:'Use a hardened steel nozzle. Thicker walls glow brighter.'},
  petg:{n:'PETG',best:'Functional parts: brackets, mounts, outdoor items, enclosures, mechanical pieces.',why:'Tougher and more flexible than PLA, handles heat to about 70 °C, good UV and chemical resistance.',avoid:'Very fine detail and bridging; it strings more than PLA.',tip:'Keep it dry; damp PETG strings and pops. Use glue stick on smooth PEI plates so it doesn’t bond too hard.'},
- petgmatte:{n:'PETG Matte',best:'Functional parts that should also look good: covers, housings, mounts.',why:'PETG strength with a flat finish that hides layer lines.',avoid:'Same as PETG: fine detail and bridging.',tip:'Keep it dry. Note: #33100 is Bambu PETG HF White, so check that entry.'},
+ petgmatte:{n:'PETG Matte',best:'Functional parts that should also look good: covers, housings, mounts.',why:'PETG strength with a flat finish that hides layer lines.',avoid:'Same as PETG: fine detail and bridging.',tip:'Keep it dry.'},
  tpu:{n:'TPU',best:'Flexible parts: phone cases, gaskets, bumpers, feet, grips.',why:'Rubbery and nearly unbreakable.',avoid:'The AMS; feed it from the external spool holder.',tip:'Print slowly and keep it dry.'},
  abs:{n:'ABS / ASA',best:'Hot or outdoor parts: car parts, fixtures, enclosures (ASA for sun).',why:'Handles about 100 °C; ASA also resists UV.',avoid:'An open printer; it warps and gives off fumes.',tip:'Print with the enclosure closed and the room ventilated.'}
 };
@@ -1109,7 +1111,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 $('#toastUndo').onclick=()=>{if(undo)undo();$('#toast').classList.remove('on')};
 save();chips();render();
 // Auto-update: the Home Screen app can hold an old copy; check for a newer one on launch
-const BUILD='1797825037';
+const BUILD='1797825553';
 if(/github\.io$/.test(location.hostname)){const chk=()=>fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{});
   chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}
 const undoWipe=()=>{try{const o=JSON.parse(localStorage.getItem(KEY+'.preWipe'));if(o&&Array.isArray(o.data)){data=o.data;empties=o.empties||0;saveE();save();chips();render();toast(`Restored ${o.data.length} entries`)}}catch(e){}};
